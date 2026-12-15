@@ -258,6 +258,16 @@ h1{font-size:52px;text-shadow:0 0 44px rgba(245,197,66,.55),0 4px 18px #000}
 .charcard .row:last-child{border-bottom:none}
 .charcard .dim{color:var(--mut);font-size:12px}
 .charcard .q-silver{color:#d7dce8}.charcard .q-gold{color:#f5c542}.charcard .q-prismatic{color:#f0abfc}
+
+/* ===== v5 卡面多样化 + 地图路线清晰 ===== */
+#mapwrap{min-height:648px;margin:2px 6px 0;background:linear-gradient(180deg,rgba(10,4,24,.42),rgba(10,4,24,.18) 55%,rgba(10,4,24,.5));border:1px solid #8b5cf644;border-radius:18px}
+#mapsvg{z-index:1}
+.node{width:38px;height:38px;margin:-19px 0 0 -19px;font-size:18px;border-width:2px;z-index:2;box-shadow:0 4px 12px #000b,inset 0 0 10px #0009}
+.node.boss{width:50px;height:50px;margin:-25px 0 0 -25px;font-size:25px;box-shadow:0 0 22px #ef4444aa,0 6px 16px #000c}
+.node.avail{box-shadow:0 0 0 3px rgba(245,197,66,.35),0 0 22px #f5c542dd,0 6px 14px #000c;z-index:3}
+.node.done{opacity:.32;filter:grayscale(.7)}
+.node.locked{opacity:.55;filter:saturate(.55)}
+.floorlab{left:7px;font-size:10px;opacity:.85;z-index:2}
 </style></head><body>
 <div id="app"><div class="spire"></div><div id="embers"></div><div class="toast" id="toast"></div>
 
@@ -412,7 +422,8 @@ const PETS=[
 ['unicorn','独角兽','🦄','传说','圣愈：大回复+净化',5,'grow',0,5],
 ].map(a=>({id:a[0],name:a[1],icon:a[2],rarity:a[3],skill:a[4],cd:a[5],school:a[6],dmg:a[7],pow:a[8]}));
 const petById=id=>PETS.find(p=>p.id===id);
-const CARDART={atk:'assets/card-atk.webp',skill:'assets/card-def.webp',power:'assets/card-pow.webp'};
+const CARDTHEME={strike:'flame',defend:'shield',bash:'fist',quick:'lightning',guard:'shield',draw1:'draw',twin:'flame',poison:'poison',fireball:'flame',heal:'heal',energy:'energy',weak:'curse',iron:'shield',rage:'power',blade:'crit',heavy:'flame',vamp:'vamp',storm:'lightning',shieldwall:'shield',focus:'draw',execute:'crit',meteor:'flame',phoenix:'heal',time:'summon',pierce:'crit',sweep:'lightning',venom:'poison',thorns:'thorns',meditate:'draw',charge:'power',parry:'shield',flurry:'flame',snipe:'crit',curseblade:'curse',bloodpact:'vamp',fortify:'shield',jab:'fist',upper:'fist',frost:'frost',lightning:'lightning',drain2:'vamp',armor:'shield',berserk:'power',combo:'crit',anchor:'fist',smoke:'frost',adrenaline:'energy',doom:'curse',regen:'heal',mirror:'summon',spark:'flame',wall2:'shield',assassin:'crit',holy:'holy',trap:'poison',wind:'draw',titan:'fist',leech:'vamp',ward:'holy',finale:'summon'};
+const cardArt=c=>'assets/card-'+(CARDTHEME[c.id]||'flame')+'.webp';
 const PETART={zhouzhou:'assets/pet-zhouzhou.webp',dog:'assets/pet-dog2.webp',turtle:'assets/pet-turtle2.webp',rabbit:'assets/pet-rabbit.webp',fox:'assets/pet-fox2.webp',owl:'assets/pet-owl.webp',panda:'assets/pet-panda.webp',snake:'assets/pet-snake.webp',penguin:'assets/pet-penguin.webp',dragon:'assets/pet-dragon2.webp',slime:'assets/pet-slime.webp',unicorn:'assets/pet-unicorn2.webp'};
 const BOSSART=['assets/boss-1.webp','assets/boss-2.webp','assets/boss-3.webp'];
 const petFace=p=>PETART[p.id]?`<img src="${PETART[p.id]}" alt="">`:p.icon;
@@ -524,14 +535,16 @@ function showMap(){
  show('scr-map');$('hud-map').innerHTML=hudHTML();
  const wrap=$('mapwrap');wrap.querySelectorAll('.node,.floorlab').forEach(e=>e.remove());
  const W=wrap.clientWidth||420,H=wrap.clientHeight||560;let svg='';
- const pos=G.map.map((nodes,f)=>nodes.map(n=>({x:W*(n.lane+1)/4,y:H-30-f*(H-60)/11})));
+ const pos=G.map.map((nodes,f)=>nodes.map(n=>({x:W*(n.lane+1)/4,y:H-34-f*(H-68)/11})));
  for(let f=0;f<11;f++)G.map[f].forEach((n,i)=>(n.links||[]).forEach(j=>{
    const main=n.main&&G.map[f+1][j].main;
-   svg+=`<line x1="${pos[f][i].x}" y1="${pos[f][i].y}" x2="${pos[f+1][j].x}" y2="${pos[f+1][j].y}" stroke="${main?'#f5c542':'#8b5cf688'}" stroke-width="${main?4:2.5}" ${main?'':'stroke-dasharray="5 5"'} stroke-linecap="round"/>`;}));
+   const passed=f<G.floor-1,active=f===G.floor-1;
+   svg+=`<line x1="${pos[f][i].x}" y1="${pos[f][i].y}" x2="${pos[f+1][j].x}" y2="${pos[f+1][j].y}" stroke="rgba(5,2,14,.85)" stroke-width="${main?7:5.5}" stroke-linecap="round"/>`;
+   svg+=`<line x1="${pos[f][i].x}" y1="${pos[f][i].y}" x2="${pos[f+1][j].x}" y2="${pos[f+1][j].y}" stroke="${active?'#ffe9a8':main?'#f5c542':passed?'#6d5a8f':'#a78bfa'}" stroke-width="${main?3.5:2.5}" ${main?'':'stroke-dasharray="6 5"'} stroke-linecap="round" opacity="${passed?.45:1}"/>`;}));
  $('mapsvg').setAttribute('viewBox',`0 0 ${W} ${H}`);$('mapsvg').innerHTML=svg;
  $('maphint').textContent=`地图 #${G.mapSeed||'?'} · 金色主路线 · 点击发光节点前进 · ⚔战斗 👹精英 🏕休息 🛒商店 ❓事件 👑Boss`;
  G.map.forEach((nodes,f)=>{const lab=document.createElement('div');lab.className='floorlab';lab.textContent=(f+1)+'层';lab.style.top=pos[f][0].y+'px';wrap.appendChild(lab);
-  nodes.forEach((n,i)=>{const d=document.createElement('div');d.className='node'+(n.type==='boss'?' boss':'')+(f<G.floor?' done':f===G.floor?' avail':'');
+  nodes.forEach((n,i)=>{const d=document.createElement('div');d.className='node'+(n.type==='boss'?' boss':'')+(f<G.floor?' done':f===G.floor?' avail':' locked');
    d.style.left=pos[f][i].x+'px';d.style.top=pos[f][i].y+'px';d.textContent=n.icon;d.title=n.type;
    if(f===G.floor)d.onclick=()=>enterNode(n);wrap.appendChild(d)})});
 }
@@ -626,7 +639,7 @@ function choiceCard(cb){
 show('scr-choice');$('hud-choice').innerHTML=hudHTML();$('choicetitle').textContent='🎴 选择一张新卡';
 $('choicehint').textContent='构筑你的卡组 · 跳过得15金币';$('skipbtn').textContent='跳过（+15金币）';
 const opts=[];for(let i=0;i<3;i++){const r=rollRarity();const cand=CARDS.filter(c=>c.r===r&&!opts.includes(c));opts.push(pick(cand.length?cand:CARDS))}
-renderChoices(opts.map(c=>({art:CARDART[c.type],icon:c.icon,name:c.name,desc:`费用${c.cost} · ${c.desc}`,r:c.r,school:{atk:'攻击',skill:'技能',power:'能力'}[c.type]})),
+renderChoices(opts.map(c=>({art:cardArt(c),icon:c.icon,name:c.name,desc:`费用${c.cost} · ${c.desc}`,r:c.r,school:{atk:'攻击',skill:'技能',power:'能力'}[c.type]})),
 it=>{const c=opts.find(o=>o.name===it.name);G.deck.push({id:c.id,up:0});toast(`🎴 卡组加入`);cb()});
 }
 
@@ -881,7 +894,7 @@ $('piles').textContent=`抽牌堆${B.drawPile.length} · 弃牌堆${B.discard.le
 $('hand').innerHTML=B.hand.map((inst,i)=>{const c=cardById(inst.id);
 let cost=c.cost;if(B.firstCard&&hasHex('swift').length)cost=Math.max(0,cost-hexMult('swift'));
 const n=B.hand.length,mid=(n-1)/2;return `<div class="card r${c.r} ${B.energy<cost?'unafford':''}" style="--r:${(i-mid)*5}deg;--y:${Math.abs(i-mid)*7}px" onclick="playCard(${i})">
-<div class="cost">${cost}</div><img class="art" src="${CARDART[c.type]}"><div class="ic">${c.icon}</div><div class="cn">${c.name}${inst.up?'+':''}</div><div class="cd2">${c.desc}</div></div>`}).join('');
+<div class="cost">${cost}</div><img class="art" src="${cardArt(c)}"><div class="ic">${c.icon}</div><div class="cn">${c.name}${inst.up?'+':''}</div><div class="cd2">${c.desc}</div></div>`}).join('');
 }
 
 /* ===== 宠物界面 ===== */
