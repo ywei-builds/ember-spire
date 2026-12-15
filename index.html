@@ -214,6 +214,50 @@ h1{font-size:52px;text-shadow:0 0 44px rgba(245,197,66,.55),0 4px 18px #000}
 @keyframes shk{20%{transform:translate(-7px,3px)}40%{transform:translate(6px,-3px)}60%{transform:translate(-5px,-2px)}80%{transform:translate(4px,2px)}}
 .petcell .pf img,#petbox .pf img{object-fit:contain;border:none;box-shadow:none;border-radius:0;background:radial-gradient(50% 50% at 50% 60%,rgba(139,92,246,.35),transparent 72%)}
 #homepet img{object-fit:contain;border:none;box-shadow:none;border-radius:0;width:170px;height:170px;filter:drop-shadow(0 14px 22px rgba(0,0,0,.8))}
+/* ===== v4 海克斯卡对齐防溢出 ===== */
+.choices{align-items:stretch}
+.choice{height:clamp(308px,54dvh,352px);aspect-ratio:auto;overflow:hidden}
+.choice:nth-child(2),.choice:nth-child(3){animation-delay:0s}
+@keyframes flipin{from{transform:rotateY(90deg);opacity:0}to{transform:none;opacity:1}}
+.choice .art{height:84px;min-height:84px;flex:none}
+.choice .qtag{height:18px;line-height:18px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.choice .ic{font-size:30px;line-height:1.15;margin:2px 0;flex:none}
+.choice .cn{font-size:15px;line-height:1.25;min-height:19px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.choice .school{font-size:10.5px;line-height:1.35;min-height:28px;flex:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.choice .cd2{font-size:12px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.refreshbtn{margin-top:auto;flex:none;height:38px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ===== v4 宠物详情弹窗 ===== */
+.petcell{position:relative}
+.petcell .activebadge{position:absolute;top:6px;right:6px;background:linear-gradient(180deg,#ffe08a,#d99a16);color:#2a1600;font-size:10px;font-weight:800;border-radius:8px;padding:2px 6px}
+.petcell.locked .pf img{filter:grayscale(1) brightness(.55)}
+#petmodal{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(5,2,14,.72);backdrop-filter:blur(4px);padding:18px}
+#petmodal.on{display:flex}
+.petcard{width:100%;max-width:360px;max-height:88dvh;overflow-y:auto;scrollbar-width:none;background:linear-gradient(180deg,#3b2166,#170a30);border:2px solid var(--gold);border-radius:22px;padding:18px 16px 14px;box-shadow:0 24px 60px #000d,0 0 34px #f5c54255;text-align:center;animation:flipin .3s both}
+.petcard .bigimg{width:104px;height:104px;object-fit:contain;filter:drop-shadow(0 14px 22px rgba(0,0,0,.8))}
+.petcard.locked .bigimg{filter:grayscale(1) brightness(.55)}
+.petcard h2{font-size:26px;color:#ffe9a8;letter-spacing:2px}
+.petcard .rarity{font-size:13px;color:var(--mut);margin:2px 0 8px}
+.petcard .sec{text-align:left;background:rgba(10,4,24,.55);border:1px solid #8b5cf655;border-radius:14px;padding:8px 12px;margin:7px 0;font-size:13px;line-height:1.55}
+.petcard .sec b{color:var(--gold)}
+.petcard .expbar{height:10px;background:#000a;border-radius:6px;overflow:hidden;border:1px solid #fff3;margin-top:4px}
+.petcard .expfill{height:100%;background:linear-gradient(90deg,#22c55e,#a3e635)}
+.petcard .forms{display:flex;gap:6px;margin-top:6px}
+.petcard .form{flex:1;text-align:center;font-size:12px;padding:6px 2px;border-radius:10px;border:1px solid #8b5cf655;color:var(--mut)}
+.petcard .form.cur{border-color:var(--gold);color:#ffe9a8;background:rgba(245,197,66,.14);font-weight:800}
+.petcard .btnrow{display:flex;gap:8px;margin-top:10px}
+.petcard .btnrow .btn{margin:0;flex:1}
+/* ===== v4 角色面板 ===== */
+.hud{cursor:pointer}
+#charpanel{position:absolute;inset:0;z-index:31;display:none;align-items:center;justify-content:center;background:rgba(5,2,14,.72);backdrop-filter:blur(4px);padding:16px}
+#charpanel.on{display:flex}
+.charcard{width:100%;max-width:380px;max-height:90dvh;overflow-y:auto;scrollbar-width:none;background:linear-gradient(180deg,#3b2166,#170a30);border:2px solid var(--gold);border-radius:22px;padding:16px;box-shadow:0 24px 60px #000d,0 0 34px #f5c54255;animation:flipin .3s both}
+.charcard h2{font-size:23px;color:#ffe9a8;text-align:center;letter-spacing:2px}
+.charcard .sec{background:rgba(10,4,24,.55);border:1px solid #8b5cf655;border-radius:14px;padding:10px 12px;margin:9px 0;font-size:13.5px;line-height:1.65}
+.charcard .sec>b{color:var(--gold)}
+.charcard .row{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px dashed #8b5cf633}
+.charcard .row:last-child{border-bottom:none}
+.charcard .dim{color:var(--mut);font-size:12px}
+.charcard .q-silver{color:#d7dce8}.charcard .q-gold{color:#f5c542}.charcard .q-prismatic{color:#f0abfc}
 </style></head><body>
 <div id="app"><div class="spire"></div><div id="embers"></div><div class="toast" id="toast"></div>
 
@@ -266,7 +310,7 @@ h1{font-size:52px;text-shadow:0 0 44px rgba(245,197,66,.55),0 4px 18px #000}
   <div style="display:flex;gap:8px"><button class="btn small" style="flex:1" onclick="hatchEgg()">🥚 孵化宠物蛋</button>
   <button class="btn small ghost" style="flex:1" onclick="feedPet()">🍖 喂食出战宠</button></div>
   <div class="petgrid" id="petgrid"></div>
-  <div class="panel" id="petdetail"></div>
+  <div class="hint" style="margin-top:10px">点任意宠物查看技能 / 属性 / 进化 / 羁绊详情</div>
   <button class="btn ghost" onclick="backFromPets()">← 返回</button>
 </section>
 
@@ -277,6 +321,8 @@ h1{font-size:52px;text-shadow:0 0 44px rgba(245,197,66,.55),0 4px 18px #000}
   <button class="btn ghost" onclick="showPets('end')">🐾 宠物养成</button>
   <button class="btn ghost" onclick="goHome()">🏠 回主页</button>
 </section>
+<div id="petmodal" onclick="if(event.target===this)closePetModal()"><div class="petcard" id="petcard"></div></div>
+<div id="charpanel" onclick="if(event.target===this)closeCharPanel()"><div class="charcard" id="charcard"></div></div>
 </div>
 <script>
 "use strict";
@@ -376,7 +422,7 @@ const FORMS=['幼年','成年','传说形态'];
 const ENEMIES={
 normal:[['史莱姆','🟢',28,7,'mob-slime'],['骷髅兵','💀',34,8,'mob-skeleton'],['哥布林','👺',30,9,'mob-goblin'],['毒蜘蛛','🕷️',26,7,'mob-spider'],['石像鬼','🗿',44,8,'mob-gargoyle'],['暗影蝠','🦇',24,10,'mob-bat'],['蘑菇怪','🍄',36,7,'mob-mushroom'],['火焰小鬼','👹',32,11,'mob-imp']],
 elite:[['骷髅骑士','☠️',78,14,'elite-knight'],['剧毒女王','👸',70,13,'elite-queen'],['熔岩巨人','🌋',105,15,'elite-golem'],['暗影刺客','🥷',66,17,'elite-assassin']],
-boss:[['余烬守卫','🛡️',150,16,'boss-guard'],['深渊魔龙','🐲',190,19,'boss-dragon'],['尖塔之主','👑',250,22,'boss-lord']]};
+boss:[['余烬守卫','🛡️',150,16,'boss-guard'],['深渊魔龙','🐲',200,20,'boss-dragon'],['尖塔之主','👑',275,24,'boss-lord']]};
 
 /* ===== 宠物存档 ===== */
 let save;
@@ -397,30 +443,93 @@ function renderHome(){const p=petById(save.sel),o=save.pets[save.sel];
 
 function startRun(){
  save.runs++;persist();
+ const m=pickMap();
  G={hp:75,maxhp:75,gold:60,floor:0,deck:['strike','strike','strike','strike','defend','defend','defend','bash','quick','guard'].map(id=>({id,up:0})),
-    hexes:[],muscle:0,phoenixUsed:false,kills:0,map:genMap(),cur:null};
+    hexes:[],muscle:0,phoenixUsed:false,kills:0,map:m.floors,mapSeed:m.seed,cur:null};
  choiceHex('🔥 开局海克斯','先选一张强化，决定这局流派',()=>showMap());
 }
-function genMap(){
- const types=['battle','battle','battle','elite','rest','shop','event'];
+/* ===== 种子地图：预生成30张，每局随机抽1张 =====
+   固定主路线（lane缓慢游走）+ 每层1-2个相邻分支，连线只连同/邻lane，少交叉 */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const NODEICON={battle:'⚔️',elite:'👹',rest:'🏕️',shop:'🛒',event:'❓',boss:'👑'};
+function genSeedMap(seed){
+ const R=mulberry32(seed),ri2=(a,b)=>a+Math.floor(R()*(b-a+1)),pick2=a=>a[Math.floor(R()*a.length)];
+ /* 主路线lane：1起步，每层最多挪1格，Boss层回中 */
+ const mainLane=[];let lane=1;
+ for(let f=1;f<=12;f++){if(f%4===0)lane=1;else if(f>1)lane=Math.max(0,Math.min(2,lane+ri2(-1,1)));mainLane.push(lane)}
+ /* 节点骨架：主节点 + 分支（相邻lane） */
  const floors=[];
  for(let f=1;f<=12;f++){
-  if(f%4===0){floors.push([{type:'boss',icon:'👑'}]);continue}
-  const n=f===1?3:ri(2,3),nodes=[];
-  for(let i=0;i<n;i++){let t=f<3?pick(['battle','battle','event']):pick(types);nodes.push({type:t,icon:{battle:'⚔️',elite:'👹',rest:'🏕️',shop:'🛒',event:'❓'}[t]})}
-  floors.push(nodes);
+  if(f%4===0){floors.push([{lane:1,main:true,type:'boss'}]);continue}
+  const lanes=[mainLane[f-1]];
+  const branchN=f===1?2:(R()<.55?1:2);
+  const cand=[0,1,2].filter(l=>l!==mainLane[f-1]&&Math.abs(l-mainLane[f-1])<=1);
+  for(let i=0;i<branchN&&cand.length;i++)lanes.push(cand.splice(Math.floor(R()*cand.length),1)[0]);
+  lanes.sort((a,b)=>a-b);
+  floors.push(lanes.map(l=>({lane:l,main:l===mainLane[f-1],type:'battle'})));
  }
+ /* 类型配额：精英3（5层后）/休息3（偏3,7,11层）/商店3/事件4，其余战斗 */
+ const slots=[];floors.forEach((nodes,f)=>nodes.forEach(n=>{if(n.type!=='boss')slots.push({f:f+1,n})}));
+ const take=(count,filter)=>{const pool=slots.filter(s=>s.n.type==='battle'&&filter(s));
+  for(let i=0;i<count&&pool.length;i++){const s=pool.splice(Math.floor(R()*pool.length),1)[0];s.n.type=take.cur}};
+ take.cur='elite';take(3,s=>s.f>=5);
+ take.cur='rest';take(2,s=>[3,7,11].includes(s.f));take(1,s=>s.f>=2);
+ take.cur='shop';take(3,s=>s.f>=2);
+ take.cur='event';take(4,s=>true);
+ floors.flat().forEach(n=>n.icon=NODEICON[n.type]);
+ /* 连线：同lane优先，否则连最近的；保证下层每节点有入线 */
+ for(let f=0;f<11;f++){
+  const cur=floors[f],nxt=floors[f+1],hasIn=new Set();
+  cur.forEach(n=>{let t=nxt.findIndex(m=>m.lane===n.lane);
+   if(t<0){let bd=9;nxt.forEach((m,j)=>{const d=Math.abs(m.lane-n.lane);if(d<bd){bd=d;t=j}})}
+   n.links=[t];hasIn.add(t)});
+  nxt.forEach((m,j)=>{if(!hasIn.has(j)){let bi=0,bd=9;
+   cur.forEach((n,i)=>{const d=Math.abs(n.lane-m.lane);if(d<bd){bd=d;bi=i}});
+   if(!cur[bi].links.includes(j))cur[bi].links.push(j)}});
+ }
+ floors[11][0].links=[];
  return floors;
 }
-function hudHTML(extra=''){return `<span>❤️ <b>${Math.max(0,G.hp)}/${G.maxhp}</b></span><div class="hpbar"><div class="hpfill" style="width:${Math.max(0,G.hp/G.maxhp*100)}%"></div></div><span>🪙<b>${G.gold}</b></span><span>🗼<b>${G.floor}/12</b></span><span>🎴${G.deck.length}</span>${extra}`}
+const MAP_SEEDS=Array.from({length:30},(_,i)=>({seed:i+1,floors:genSeedMap(20261215+i*7919)}));
+function pickMap(){const m=pick(MAP_SEEDS);return{seed:m.seed,floors:JSON.parse(JSON.stringify(m.floors))}}
+function hudHTML(extra=''){return `<span>❤️ <b>${Math.max(0,G.hp)}/${G.maxhp}</b></span><div class="hpbar"><div class="hpfill" style="width:${Math.max(0,G.hp/G.maxhp*100)}%"></div></div><span>🪙<b>${G.gold}</b></span><span>🗼<b>${G.floor}/12</b></span><span>🎴${G.deck.length}</span>${extra}<span title="角色面板">👤</span>`}
+/* ===== 角色面板：点顶部状态栏打开 ===== */
+function openCharPanel(){
+ if(!G)return;
+ const p=petById(save.sel),o=save.pets[p.id];
+ const hexRows=G.hexes.length?G.hexes.map(h=>{const x=hexById(h.id);
+  return `<div class="row"><span>${x.icon} <b>${x.name}</b> <span class="q-${h.q||'silver'}">${QUALITY[h.q||'silver'].name}</span>${h.fused?' ⚡融合':''}${x.curse?' 😈诅咒':''}</span><span class="dim">${x.curse?'诅咒':SCHOOLS[x.school]}</span></div><div class="dim" style="padding:0 0 4px">${x.desc}</div>`}).join('')
+  :'<div class="dim">还没选海克斯</div>';
+ const deckMap={};G.deck.forEach(c=>{const k=c.id+(c.up?'+':'');deckMap[k]=(deckMap[k]||0)+1});
+ const deckRows=Object.entries(deckMap).map(([k,n])=>{const c=cardById(k.replace('+',''));
+  return `<div class="row"><span>${c.icon} ${c.name}${k.endsWith('+')?'+':''} <span class="dim">费用${c.cost}</span></span><span>×${n}</span></div>`}).join('');
+ $('charcard').innerHTML=`
+ <h2>🧙 角色面板</h2>
+ <div class="sec"><b>📊 本局状态</b><br>
+ ❤️ 生命 ${Math.max(0,G.hp)}/${G.maxhp} · 🪙 金币 ${G.gold} · 🗼 层数 ${G.floor}/12<br>
+ 🗺️ 地图 #${G.mapSeed||'?'} · 💀 击杀 ${G.kills} · 🎴 卡组 ${G.deck.length} 张${G.muscle?` · 💪 永久力量+${G.muscle}`:''}</div>
+ <div class="sec"><b>⚡ 海克斯（${G.hexes.length} 张 · 融合 ${G.hexes.filter(h=>h.fused).length/2} 组）</b>${hexRows}</div>
+ <div class="sec"><b>🎴 卡组（${G.deck.length} 张）</b>${deckRows}</div>
+ <div class="sec"><b>🐾 出战宠物</b><br>
+ ${p.icon} <b>${p.name}</b>（${p.rarity} · ${FORMS[formOf(o.lv)]}）Lv${o.lv} 经验 ${o.exp}/${o.lv*30}<br>
+ 主动技：${p.skill}（冷却${Math.max(1,p.cd-Math.floor(hexCount('draw')/2))}回合）<br>
+ 💞 羁绊 ${o.bond}/5 ${o.bond>=5?'· 已解锁专属海克斯进池':'· 再打赢 '+(5-o.bond)+' 场解锁专属海克斯'}<br>
+ 🔗 当前联动：伤害+${hexCount('atk')*15}% / 冷却-${Math.floor(hexCount('draw')/2)} / 格挡+${hexCount('def')*5} / 毒+${hexCount('poison')*2}层</div>
+ <button class="btn small ghost" onclick="closeCharPanel()">关闭</button>`;
+ $('charpanel').classList.add('on');
+}
+function closeCharPanel(){$('charpanel').classList.remove('on')}
+document.addEventListener('click',e=>{if(e.target.closest('.hud')&&G)openCharPanel()});
 function showMap(){
  show('scr-map');$('hud-map').innerHTML=hudHTML();
  const wrap=$('mapwrap');wrap.querySelectorAll('.node,.floorlab').forEach(e=>e.remove());
  const W=wrap.clientWidth||420,H=wrap.clientHeight||560;let svg='';
- const pos=G.map.map((nodes,f)=>nodes.map((n,i)=>({x:W*(nodes.length===1?.5:(i+1)/(nodes.length+1)),y:H-30-f*(H-60)/11})));
- for(let f=0;f<11;f++)for(let i=0;i<pos[f].length;i++)for(let j=0;j<pos[f+1].length;j++)
-   if(Math.abs(i-j)<=1)svg+=`<line x1="${pos[f][i].x}" y1="${pos[f][i].y}" x2="${pos[f+1][j].x}" y2="${pos[f+1][j].y}" stroke="#e9b94999" stroke-width="3" stroke-dasharray="5 5"/>`;
+ const pos=G.map.map((nodes,f)=>nodes.map(n=>({x:W*(n.lane+1)/4,y:H-30-f*(H-60)/11})));
+ for(let f=0;f<11;f++)G.map[f].forEach((n,i)=>(n.links||[]).forEach(j=>{
+   const main=n.main&&G.map[f+1][j].main;
+   svg+=`<line x1="${pos[f][i].x}" y1="${pos[f][i].y}" x2="${pos[f+1][j].x}" y2="${pos[f+1][j].y}" stroke="${main?'#f5c542':'#8b5cf688'}" stroke-width="${main?4:2.5}" ${main?'':'stroke-dasharray="5 5"'} stroke-linecap="round"/>`;}));
  $('mapsvg').setAttribute('viewBox',`0 0 ${W} ${H}`);$('mapsvg').innerHTML=svg;
+ $('maphint').textContent=`地图 #${G.mapSeed||'?'} · 金色主路线 · 点击发光节点前进 · ⚔战斗 👹精英 🏕休息 🛒商店 ❓事件 👑Boss`;
  G.map.forEach((nodes,f)=>{const lab=document.createElement('div');lab.className='floorlab';lab.textContent=(f+1)+'层';lab.style.top=pos[f][0].y+'px';wrap.appendChild(lab);
   nodes.forEach((n,i)=>{const d=document.createElement('div');d.className='node'+(n.type==='boss'?' boss':'')+(f<G.floor?' done':f===G.floor?' avail':'');
    d.style.left=pos[f][i].x+'px';d.style.top=pos[f][i].y+'px';d.textContent=n.icon;d.title=n.type;
@@ -505,7 +614,7 @@ function choiceHex(title,hint,cb){
    d.innerHTML=`<img class="art" src="assets/card-hex.webp"><div class="qtag">${QUALITY[o.q].name}${o.q!=='silver'?' ×'+QUALITY[o.q].mult:''}</div><div class="ic">${h.icon}</div><div class="cn">${h.name}</div>
     <div class="school">${h.curse?'😈 诅咒海克斯':SCHOOLS[h.school]}${hexCount(h.school)&&!h.curse?` · 已有${hexCount(h.school)}张，选它融合⚡`:''}</div>
     <div class="cd2">${h.desc}${o.q==='prismatic'?'<br>🌈 棱彩共鸣：+10%伤害、开局多抽1':''}</div>
-    <button class="refreshbtn" ${o.refreshed?'disabled':''}>${o.refreshed?'🔒 已刷新':'🔄 刷新这张（1次）'}</button>`;
+    <button class="refreshbtn" ${o.refreshed?'disabled':''}>${o.refreshed?'🔒 已刷新':'🔄 刷新（1次）'}</button>`;
    d.onclick=()=>{gainHex(h,o.q);cb()};
    d.querySelector('.refreshbtn').onclick=e=>{e.stopPropagation();if(o.refreshed)return;
      const ex=opts.filter((_,j)=>j!==i).map(x=>x.h.id);opts[i]=rollHexOption(ex);opts[i].refreshed=true;render()};
@@ -523,7 +632,7 @@ it=>{const c=opts.find(o=>o.name===it.name);G.deck.push({id:c.id,up:0});toast(`�
 
 /* ===== 战斗 ===== */
 function startBattle(kind){
-const scale=1+(G.floor-1)*.14;
+const scale=kind==='boss'?1:1+(G.floor-1)*.06;
 let list=[];
 if(kind==='boss'){const b=ENEMIES.boss[Math.min(2,G.floor/4-1)];list=[b]}
 else if(kind==='elite')list=[pick(ENEMIES.elite)];
@@ -779,18 +888,33 @@ const n=B.hand.length,mid=(n-1)/2;return `<div class="card r${c.r} ${B.energy<co
 function showPets(from){petReturn=from;renderPets();show('scr-pets')}
 function backFromPets(){if(petReturn==='map'&&G)showMap();else if(petReturn==='end')show('scr-end');else goHome()}
 function renderPets(){
-$('petinfo').innerHTML=`🥚 宠物蛋 ×${save.eggs} · 🍖 宠物粮 ×${save.food} · 图鉴 ${Object.keys(save.pets).length}/12 · 点已拥有宠物设为出战`;
+$('petinfo').innerHTML=`🥚 宠物蛋 ×${save.eggs} · 🍖 宠物粮 ×${save.food} · 图鉴 ${Object.keys(save.pets).length}/12 · 点宠物看详情`;
 $('petgrid').innerHTML=PETS.map(p=>{const o=save.pets[p.id];
-return `<div class="petcell ${save.sel===p.id?'sel':''} ${o?'':'locked'}" onclick="selectPet('${p.id}')">
-<span class="pf">${o?petFace(p):'❓'}</span><div class="pn">${o?p.name:'???'}</div>
-<div class="pd">${p.rarity}${o?`<br>Lv${o.lv} ${FORMS[formOf(o.lv)]}<br>羁绊 ${o.bond}/5 ${o.bond>=5?'💞':''}`:'<br>未孵化'}</div></div>`}).join('');
-const p=petById(save.sel),o=save.pets[p.id],need=o.lv*30;
-$('petdetail').innerHTML=`<span style="font-size:30px">${p.icon}</span> <b>${p.name}</b>（${p.rarity} · ${FORMS[formOf(o.lv)]}）Lv${o.lv} 经验 ${o.exp}/${need}<br>
-主动技：${p.skill}（冷却${p.cd}回合）<br>羁绊 ${o.bond}/5 ${o.bond>=5?'💞 已解锁专属海克斯进池':'带它打赢5场解锁专属海克斯'}<br>
-进化：Lv5 成年 / Lv10 传说形态（技能威力大涨）<br>
-<b>🔗 宠物×海克斯联动</b>：攻击流每张+15%宠物伤害 · 抽牌流每2张-1冷却 · 防御流每张附带5格挡 · 毒流每张附带2层毒${G?`<br>当前局联动：攻击+${hexCount('atk')*15}%伤害 / 冷却-${Math.floor(hexCount('draw')/2)} / 格挡+${hexCount('def')*5} / 毒+${hexCount('poison')*2}层`:''}`;
+return `<div class="petcell ${save.sel===p.id?'sel':''} ${o?'':'locked'}" onclick="openPet('${p.id}')">
+${save.sel===p.id?'<span class="activebadge">出战中</span>':''}
+<span class="pf">${petFace(p)}</span><div class="pn">${p.name}</div>
+<div class="pd">${p.rarity} · ${o?'Lv'+o.lv:'未孵化'}</div></div>`}).join('');
 }
-function selectPet(id){if(!save.pets[id]){toast('还没孵化这只');return}save.sel=id;persist();renderPets()}
+function openPet(id){
+const p=petById(id),o=save.pets[id],owned=!!o;
+const lv=owned?o.lv:1,need=lv*30,pw=owned?petPower(p):1;
+const dmgNow=Math.round(p.dmg*pw*(G?1+hexCount('atk')*.15:1));
+const cdNow=G?Math.max(1,p.cd-Math.floor(hexCount('draw')/2)):p.cd;
+$('petcard').className='petcard'+(owned?'':' locked');
+$('petcard').innerHTML=`
+<img class="bigimg" src="${PETART[p.id]}" alt="${p.name}">
+<h2>${p.icon} ${p.name}</h2>
+<div class="rarity">${p.rarity} · ${SCHOOLS[p.school]}${owned?' · '+FORMS[formOf(lv)]:' · 未孵化'}</div>
+<div class="sec"><b>⚡ 主动技</b><br>${p.skill}<br>冷却 ${cdNow} 回合${G&&cdNow!==p.cd?`（基础${p.cd}，抽牌流联动-${p.cd-cdNow}）`:''}${p.dmg?`<br>技能伤害 <b>${dmgNow}</b>（基础${p.dmg}${owned&&pw>1?' ×成长'+pw.toFixed(2):''}${G&&hexCount('atk')?' ×攻击流联动':''}）`:''}</div>
+<div class="sec"><b>📊 属性</b><br>${owned?`等级 Lv${lv} · 经验 ${o.exp}/${need}<div class="expbar"><div class="expfill" style="width:${Math.min(100,o.exp/need*100)}%"></div></div>`:'战斗胜利掉落宠物蛋，孵化后加入图鉴'}<br>成长倍率 ×${pw.toFixed(2)} · 威力系数 ${p.pow}</div>
+<div class="sec"><b>✨ 进化形态</b><div class="forms">${FORMS.map((f,i)=>`<div class="form ${owned&&formOf(lv)===i?'cur':''}">${f}<br>${i===0?'Lv1':i===1?'Lv5':'Lv10'}</div>`).join('')}</div>${owned?(lv<5?`再升 ${5-lv} 级进化成年形态`:lv<10?`再升 ${10-lv} 级进化传说形态`:'已是传说形态，技能威力拉满'):'Lv5 进化成年 · Lv10 进化传说形态'}</div>
+<div class="sec"><b>💞 羁绊</b><br>${owned?`羁绊 ${o.bond}/5 ${o.bond>=5?'· 已解锁专属海克斯进池':'· 带它打赢 '+(5-o.bond)+' 场解锁专属海克斯'}`:'孵化后带它打赢5场解锁专属海克斯'}</div>
+<div class="sec"><b>🔗 海克斯联动</b><br>攻击流每张 +15% 宠物伤害 · 抽牌流每2张 -1 冷却<br>防御流每张附带 5 格挡 · 毒流每张附带 2 层毒${G?`<br>当前局：伤害+${hexCount('atk')*15}% / 冷却-${Math.floor(hexCount('draw')/2)} / 格挡+${hexCount('def')*5} / 毒+${hexCount('poison')*2}层`:''}</div>
+<div class="btnrow">${owned&&save.sel!==id?`<button class="btn small" onclick="selectPet('${id}')">⚔️ 设为出战</button>`:''}${owned?`<button class="btn small ghost" onclick="feedPet('${id}')">🍖 喂食（粮×${save.food}）</button>`:''}<button class="btn small ghost" onclick="closePetModal()">关闭</button></div>`;
+$('petmodal').classList.add('on');
+}
+function closePetModal(){$('petmodal').classList.remove('on')}
+function selectPet(id){if(!save.pets[id]){toast('还没孵化这只');return}save.sel=id;persist();renderPets();openPet(id);toast(`⚔️ ${petById(id).name} 出战`)}
 function hatchEgg(){
 if(save.eggs<=0){toast('没有宠物蛋，战斗胜利掉落');return}
 save.eggs--;
@@ -803,13 +927,15 @@ if(save.pets[p.id]){save.food+=5;toast(`🥚 孵出重复的${p.icon}${p.name}�
 else{save.pets[p.id]={lv:1,exp:0,bond:0};toast(`🎉 孵化成功！${p.icon}${p.rarity}宠加入图鉴！`,3200)}
 persist();renderPets();
 }
-function feedPet(){
+function feedPet(id){
+id=id||save.sel;
+if(!save.pets[id]){toast('还没孵化这只');return}
 if(save.food<=0){toast('没有宠物粮，战斗胜利掉落');return}
-save.food--;const o=save.pets[save.sel],p=petById(save.sel);o.exp+=15;
+save.food--;const o=save.pets[id],p=petById(id);o.exp+=15;
 let msg=`🍖 ${p.name} 经验+15`;
 while(o.exp>=o.lv*30){o.exp-=o.lv*30;o.lv++;msg+=`<br>⬆️ 升级 Lv${o.lv}！`;
 if(o.lv===5)msg+='<br>✨ 进化为成年形态！';if(o.lv===10)msg+='<br>👑 进化为传说形态！'}
-toast(msg,2800);persist();renderPets();
+toast(msg,2800);persist();renderPets();if($('petmodal').classList.contains('on'))openPet(id);
 }
 function gameOver(win){
 if(win)save.wins++;persist();
