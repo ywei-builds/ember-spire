@@ -268,6 +268,20 @@ h1{font-size:52px;text-shadow:0 0 44px rgba(245,197,66,.55),0 4px 18px #000}
 .node.done{opacity:.32;filter:grayscale(.7)}
 .node.locked{opacity:.55;filter:saturate(.55)}
 .floorlab{left:7px;font-size:10px;opacity:.85;z-index:2}
+
+/* ===== v6 海克斯卡面按品质区分：银/金/彩三版素材+光效 ===== */
+.hexart{position:relative;height:84px;flex:none;border-radius:9px;overflow:hidden;margin-bottom:6px}
+.choice .hexart .art{height:100%;min-height:0;margin:0;border:none}
+.hexart::after{content:'';position:absolute;inset:0;pointer-events:none;background-size:230% 100%}
+@keyframes sheenslide{0%{background-position:120% 0}55%,100%{background-position:-60% 0}}
+.choice.q-silver .hexart{border:1px solid #c9d2e2;box-shadow:inset 0 0 18px rgba(192,198,212,.35),0 0 10px rgba(192,198,212,.35)}
+.choice.q-silver .hexart::after{background-image:linear-gradient(115deg,transparent 32%,rgba(235,242,255,.38) 49%,transparent 64%);animation:sheenslide 3.4s ease-in-out infinite}
+.choice.q-gold .hexart{border:1px solid #ffe08a;box-shadow:inset 0 0 22px rgba(245,197,66,.5),0 0 18px rgba(245,197,66,.65)}
+.choice.q-gold .hexart::after{background-image:radial-gradient(80% 90% at 50% 42%,rgba(255,224,138,.34),transparent 68%),linear-gradient(115deg,transparent 28%,rgba(255,240,179,.55) 49%,transparent 66%);animation:sheenslide 2.4s ease-in-out infinite}
+.choice.q-prismatic .hexart{border:1px solid #f0abfc;box-shadow:inset 0 0 24px rgba(192,132,252,.55),0 0 24px rgba(95,212,255,.55),0 0 34px rgba(255,95,109,.4)}
+.choice.q-prismatic .hexart::after{background-image:linear-gradient(115deg,rgba(255,95,109,.5),rgba(255,195,113,.5),rgba(138,255,128,.5),rgba(95,212,255,.5),rgba(192,132,252,.55),rgba(255,95,109,.5));background-size:300% 100%;mix-blend-mode:screen;opacity:.62;animation:prismslide 1.9s linear infinite}
+@keyframes prismslide{from{background-position:0% 0}to{background-position:300% 0}}
+.choice.q-prismatic .qtag{font-size:11px;letter-spacing:0}
 </style></head><body>
 <div id="app"><div class="spire"></div><div id="embers"></div><div class="toast" id="toast"></div>
 
@@ -591,7 +605,7 @@ function skipChoice(){if(G){G.gold+=15}afterFloor()}
 const hexCount=s=>G.hexes.filter(h=>hexById(h.id).school===s).length;
 const hasHex=id=>G.hexes.filter(h=>h.id===id);
 const hexMult=id=>hasHex(id).reduce((s,h)=>s+h.mult,0);
-const QUALITY={silver:{name:'🥈 银色',mult:1},gold:{name:'🥇 金色',mult:2},prismatic:{name:'🌈 彩色·棱彩',mult:3.5}};
+const QUALITY={silver:{name:'🥈 银色',mult:1,art:'assets/card-hex-silver.webp'},gold:{name:'🥇 金色',mult:2,art:'assets/card-hex-gold.webp'},prismatic:{name:'🌈 彩色·棱彩',mult:3.5,art:'assets/card-hex-prismatic.webp'}};
 function rollQuality(){const x=Math.random();return x<.10?'prismatic':x<.40?'gold':'silver'}
 const prismCount=()=>G.hexes.filter(h=>h.q==='prismatic').length;
 function gainHex(h,q='silver'){
@@ -624,7 +638,7 @@ function choiceHex(title,hint,cb){
   const box=$('choices');box.innerHTML='';
   opts.forEach((o,i)=>{const h=o.h,d=document.createElement('div');
    d.className='choice q-'+o.q+(h.curse?' curse':'');
-   d.innerHTML=`<img class="art" src="assets/card-hex.webp"><div class="qtag">${QUALITY[o.q].name}${o.q!=='silver'?' ×'+QUALITY[o.q].mult:''}</div><div class="ic">${h.icon}</div><div class="cn">${h.name}</div>
+   d.innerHTML=`<div class="hexart"><img class="art" src="${QUALITY[o.q].art}" alt="${QUALITY[o.q].name}海克斯"></div><div class="qtag">${QUALITY[o.q].name}${o.q!=='silver'?' ×'+QUALITY[o.q].mult:''}</div><div class="ic">${h.icon}</div><div class="cn">${h.name}</div>
     <div class="school">${h.curse?'😈 诅咒海克斯':SCHOOLS[h.school]}${hexCount(h.school)&&!h.curse?` · 已有${hexCount(h.school)}张，选它融合⚡`:''}</div>
     <div class="cd2">${h.desc}${o.q==='prismatic'?'<br>🌈 棱彩共鸣：+10%伤害、开局多抽1':''}</div>
     <button class="refreshbtn" ${o.refreshed?'disabled':''}>${o.refreshed?'🔒 已刷新':'🔄 刷新（1次）'}</button>`;
