@@ -112,6 +112,45 @@ h1{font-size:42px;letter-spacing:6px;text-align:center;background:linear-gradien
 .refreshbtn:disabled{opacity:.45;cursor:default}
 .hbadge.q-gold{border-color:#f5c542;color:#ffe9a8}.hbadge.q-prismatic{border-color:#c084fc;color:#f5d0fe;box-shadow:0 0 12px #c084fc88}.hbadge.q-silver{border-color:#c0c6d4;color:#e5e9f2}
 .toast{position:absolute;left:50%;top:16%;transform:translateX(-50%);background:#000d;border:1px solid var(--gold);color:#ffe9a8;padding:10px 18px;border-radius:14px;z-index:20;font-size:15px;display:none;text-align:center;max-width:88%}
+
+/* ===== 美术升级 v2：AI素材+效果图UI ===== */
+#app{background:#0a0514 url(assets/bg-main.webp) center/cover no-repeat}
+.spire{display:none}
+.screen{background:linear-gradient(180deg,rgba(10,4,24,.55),rgba(10,4,24,.25) 40%,rgba(10,4,24,.78))}
+#scr-battle{background:linear-gradient(180deg,rgba(10,4,24,.45),rgba(10,4,24,.15) 35%,rgba(10,4,24,.82)),url(assets/bg-battle.webp) center/cover no-repeat}
+h1{font-size:52px;text-shadow:0 0 44px rgba(245,197,66,.55),0 4px 18px #000}
+.sub{color:#ffe9a8;text-shadow:0 2px 8px #000}
+.hud{background:rgba(24,10,48,.72);border:1px solid #f5c54288;box-shadow:0 0 18px #8b5cf644,inset 0 1px 0 #fff2;backdrop-filter:blur(10px);border-radius:999px}
+.title{font-family:"STKaiti","KaiTi",serif;font-size:26px;text-shadow:0 0 22px #f5c54266,0 2px 10px #000}
+.hint{text-shadow:0 1px 6px #000}
+.btn{background:linear-gradient(180deg,#fff0b3,#f5c542 55%,#c47f0a);border:1px solid #ffe9a8;box-shadow:0 0 26px #f5c54277,0 8px 24px #000a,inset 0 1px 0 #fff}
+.btn.ghost{background:rgba(43,18,82,.72);border:1px solid #c084fc99;backdrop-filter:blur(8px)}
+#mapsvg line{filter:drop-shadow(0 0 5px #c084fc)}
+.node{background:radial-gradient(circle at 35% 30%,#7c4dff,#2a1450 70%);border-color:#c084fc;box-shadow:0 0 20px #a855f7aa,inset 0 0 14px #0009;text-shadow:0 2px 6px #000}
+.node.avail{border-color:#ffe9a8;box-shadow:0 0 30px #f5c542ee,0 0 12px #fff8}
+.node.boss{background:radial-gradient(circle at 35% 30%,#b91c1c,#2a0a12);box-shadow:0 0 34px #ef4444cc}
+.floorlab{color:#ffe9a8;text-shadow:0 1px 5px #000}
+.art{width:100%;object-fit:cover;border-radius:9px;display:block}
+.card{padding:5px;background:linear-gradient(180deg,#4a2a86,#1a0b33);box-shadow:0 10px 24px #000c;transform:rotate(var(--r,0deg)) translateY(var(--y,0px));transform-origin:50% 120%}
+.card .art{height:46%;min-height:52px;border:1px solid #f5c54255}
+.card .ic{position:absolute;top:34%;right:3px;font-size:17px;filter:drop-shadow(0 2px 4px #000)}
+.card:hover{transform:rotate(0deg) translateY(-20px) scale(1.14)}
+#hand{gap:2px;perspective:700px}.card{flex:1;min-width:0}
+.choice{padding:9px 8px;background:linear-gradient(180deg,#4a2a86,#1a0b33);box-shadow:0 14px 34px #000d}
+.choice .art{height:34%;min-height:74px;border:1px solid #f5c54266;margin-bottom:6px}
+.choice .ic{font-size:30px;margin:2px 0}
+.enemy .face img{width:104px;height:104px;object-fit:cover;border-radius:50%;border:3px solid #c084fc;box-shadow:0 0 30px #a855f7bb,0 14px 28px #000c}
+.enemy.boss .face img{width:148px;height:148px;border-color:#f5c542;box-shadow:0 0 44px #f5c542cc,0 16px 34px #000d}
+.enemy.sel .face img{border-color:#ffe9a8;box-shadow:0 0 40px #f5c542}
+.enemy .nm{text-shadow:0 2px 7px #000;font-weight:700}
+#petbox{background:rgba(24,10,48,.8);backdrop-filter:blur(8px)}
+#petbox .pf img,.petcell .pf img{width:64px;height:64px;object-fit:cover;border-radius:50%;border:2px solid #f5c542;box-shadow:0 0 18px #f5c54288}
+.petcell{background:rgba(30,14,60,.82);backdrop-filter:blur(8px)}
+.petcell .pf img{width:74px;height:74px}
+#homepet img{width:138px;height:138px;object-fit:cover;border-radius:50%;border:3px solid #f5c542;box-shadow:0 0 44px #f5c542aa,0 18px 40px #000d}
+.panel{background:rgba(24,10,48,.84);backdrop-filter:blur(10px);border-color:#f5c54255}
+#hero{filter:drop-shadow(0 0 16px #c084fcaa)}
+#log{text-shadow:0 2px 8px #000}
 </style></head><body>
 <div id="app"><div class="spire"></div><div id="embers"></div><div class="toast" id="toast"></div>
 
@@ -261,6 +300,10 @@ const PETS=[
 ['unicorn','独角兽','🦄','传说','圣愈：大回复+净化',5,'grow',0,5],
 ].map(a=>({id:a[0],name:a[1],icon:a[2],rarity:a[3],skill:a[4],cd:a[5],school:a[6],dmg:a[7],pow:a[8]}));
 const petById=id=>PETS.find(p=>p.id===id);
+const CARDART={atk:'assets/card-atk.webp',skill:'assets/card-def.webp',power:'assets/card-pow.webp'};
+const PETART={zhouzhou:'assets/pet-cat.webp',dog:'assets/pet-dog.webp',turtle:'assets/pet-turtle.webp',fox:'assets/pet-fox.webp',dragon:'assets/pet-dragon.webp',unicorn:'assets/pet-unicorn.webp'};
+const BOSSART=['assets/boss-1.webp','assets/boss-2.webp','assets/boss-3.webp'];
+const petFace=p=>PETART[p.id]?`<img src="${PETART[p.id]}" alt="">`:p.icon;
 const FORMS=['幼年','成年','传说形态'];
 
 /* ===== 敌人 8+4+3 ===== */
@@ -283,7 +326,7 @@ function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.re
 function goHome(){renderHome();show('scr-home')}
 function showHelp(){$('help').style.display=$('help').style.display==='none'?'block':'none'}
 function renderHome(){const p=petById(save.sel),o=save.pets[save.sel];
- $('homepet').textContent=p.icon;
+ $('homepet').innerHTML=petFace(p);
  $('homeinfo').innerHTML=`出战宠 <b style="color:#f5c542">${p.name}</b> Lv${o.lv} ${FORMS[formOf(o.lv)]} · 🥚×${save.eggs} 🍖×${save.food} · 已爬${save.runs}局 通关${save.wins}次<br>图鉴 ${Object.keys(save.pets).length}/12`}
 
 function startRun(){
@@ -307,10 +350,10 @@ function hudHTML(extra=''){return `<span>❤️ <b>${Math.max(0,G.hp)}/${G.maxhp
 function showMap(){
  show('scr-map');$('hud-map').innerHTML=hudHTML();
  const wrap=$('mapwrap');wrap.querySelectorAll('.node,.floorlab').forEach(e=>e.remove());
- const W=wrap.clientWidth||420,H=560;let svg='';
+ const W=wrap.clientWidth||420,H=wrap.clientHeight||560;let svg='';
  const pos=G.map.map((nodes,f)=>nodes.map((n,i)=>({x:W*(nodes.length===1?.5:(i+1)/(nodes.length+1)),y:H-30-f*(H-60)/11})));
  for(let f=0;f<11;f++)for(let i=0;i<pos[f].length;i++)for(let j=0;j<pos[f+1].length;j++)
-   if(Math.abs(i-j)<=1)svg+=`<line x1="${pos[f][i].x}" y1="${pos[f][i].y}" x2="${pos[f+1][j].x}" y2="${pos[f+1][j].y}" stroke="#8b5cf655" stroke-width="2" stroke-dasharray="5 5"/>`;
+   if(Math.abs(i-j)<=1)svg+=`<line x1="${pos[f][i].x}" y1="${pos[f][i].y}" x2="${pos[f+1][j].x}" y2="${pos[f+1][j].y}" stroke="#e9b94999" stroke-width="3" stroke-dasharray="5 5"/>`;
  $('mapsvg').setAttribute('viewBox',`0 0 ${W} ${H}`);$('mapsvg').innerHTML=svg;
  G.map.forEach((nodes,f)=>{const lab=document.createElement('div');lab.className='floorlab';lab.textContent=(f+1)+'层';lab.style.top=pos[f][0].y+'px';wrap.appendChild(lab);
   nodes.forEach((n,i)=>{const d=document.createElement('div');d.className='node'+(n.type==='boss'?' boss':'')+(f<G.floor?' done':f===G.floor?' avail':'');
@@ -351,7 +394,7 @@ function eventChoice(){
 function renderChoices(items,cb){
  choiceCb=cb;const box=$('choices');box.innerHTML='';
  items.forEach(it=>{const d=document.createElement('div');d.className='choice r'+(it.r||0)+(it.curse?' curse':'');
-  d.innerHTML=`<div class="ic">${it.icon}</div><div class="cn">${it.name}</div><div class="school">${it.school||''}</div><div class="cd2">${it.desc}</div>`;
+  d.innerHTML=`${it.art?`<img class="art" src="${it.art}">`:''}<div class="ic">${it.icon}</div><div class="cn">${it.name}</div><div class="school">${it.school||''}</div><div class="cd2">${it.desc}</div>`;
   d.onclick=()=>cb(it);box.appendChild(d)});
 }
 function skipChoice(){if(G){G.gold+=15}afterFloor()}
@@ -393,7 +436,7 @@ function choiceHex(title,hint,cb){
   const box=$('choices');box.innerHTML='';
   opts.forEach((o,i)=>{const h=o.h,d=document.createElement('div');
    d.className='choice q-'+o.q+(h.curse?' curse':'');
-   d.innerHTML=`<div class="qtag">${QUALITY[o.q].name}${o.q!=='silver'?' ×'+QUALITY[o.q].mult:''}</div><div class="ic">${h.icon}</div><div class="cn">${h.name}</div>
+   d.innerHTML=`<img class="art" src="assets/card-hex.webp"><div class="qtag">${QUALITY[o.q].name}${o.q!=='silver'?' ×'+QUALITY[o.q].mult:''}</div><div class="ic">${h.icon}</div><div class="cn">${h.name}</div>
     <div class="school">${h.curse?'😈 诅咒海克斯':SCHOOLS[h.school]}${hexCount(h.school)&&!h.curse?` · 已有${hexCount(h.school)}张，选它融合⚡`:''}</div>
     <div class="cd2">${h.desc}${o.q==='prismatic'?'<br>🌈 棱彩共鸣：+10%伤害、开局多抽1':''}</div>
     <button class="refreshbtn" ${o.refreshed?'disabled':''}>${o.refreshed?'🔒 已刷新':'🔄 刷新这张（1次）'}</button>`;
@@ -408,7 +451,7 @@ function choiceCard(cb){
 show('scr-choice');$('hud-choice').innerHTML=hudHTML();$('choicetitle').textContent='🎴 选择一张新卡';
 $('choicehint').textContent='构筑你的卡组 · 跳过得15金币';$('skipbtn').textContent='跳过（+15金币）';
 const opts=[];for(let i=0;i<3;i++){const r=rollRarity();const cand=CARDS.filter(c=>c.r===r&&!opts.includes(c));opts.push(pick(cand.length?cand:CARDS))}
-renderChoices(opts.map(c=>({icon:c.icon,name:c.name,desc:`费用${c.cost} · ${c.desc}`,r:c.r,school:{atk:'攻击',skill:'技能',power:'能力'}[c.type]})),
+renderChoices(opts.map(c=>({art:CARDART[c.type],icon:c.icon,name:c.name,desc:`费用${c.cost} · ${c.desc}`,r:c.r,school:{atk:'攻击',skill:'技能',power:'能力'}[c.type]})),
 it=>{const c=opts.find(o=>o.name===it.name);G.deck.push({id:c.id,up:0});toast(`🎴 卡组加入`);cb()});
 }
 
@@ -609,21 +652,21 @@ if(!B)return;
 $('hud-battle').innerHTML=hudHTML();
 $('enemies').innerHTML=B.enemies.map((e,i)=>e.hp<=0?'<div class="enemy" style="opacity:.25"><span class="face">💀</span><div class="nm">已击杀</div></div>':
 `<div class="enemy ${B.kind==='boss'?'boss':''} ${B.sel===i?'sel':''}" onclick="B.sel=${i};renderBattle()">
-<span class="intent ${e.intent.t}">${e.intent.txt}</span><span class="face">${e.icon}</span>
+<span class="intent ${e.intent.t}">${e.intent.txt}</span><span class="face">${B.kind==='boss'?`<img src="${BOSSART[Math.min(2,G.floor/4-1)]}">`:B.kind==='elite'?`<img src="assets/boss-1.webp">`:e.icon}</span>
 <div class="nm">${e.name} ${e.block?'🛡️'+e.block:''}</div>
 <div class="ebar"><div class="efill" style="width:${e.hp/e.maxhp*100}%"></div></div>
 <div class="etags">${e.hp}/${e.maxhp}${e.poison?' ☠️'+e.poison:''}${e.weak?' 🌫️'+e.weak:''}${e.vuln?' 🎯'+e.vuln:''}${e.str?' 💪+'+e.str:''}</div></div>`).join('');
 $('pstats').innerHTML=`🧙 勇者 ${B.block?'🛡️格挡 <b style="color:#f5c542">'+B.block+'</b>':''} ${B.str?'💪力量+'+B.str:''}<br><span style="color:#b9a6d9;font-size:12px">回合 ${B.turn} · 点敌人切换目标</span>`;
 const p=petById(save.sel),o=save.pets[p.id];
 $('petbox').className=B.petCd>0?'cd':'ready';$('petbox').id='petbox';
-$('petbox').innerHTML=`<span class="pf">${p.icon}</span><span class="pn">${p.name} Lv${o.lv}</span><br><span style="font-size:11px">${B.petCd>0?'冷却 '+B.petCd+'回合':'✨ 点我放技能'}</span>`;
+$('petbox').innerHTML=`<span class="pf">${petFace(p)}</span><span class="pn">${p.name} Lv${o.lv}</span><br><span style="font-size:11px">${B.petCd>0?'冷却 '+B.petCd+'回合':'✨ 点我放技能'}</span>`;
 $('hexbadges').innerHTML=G.hexes.map(h=>{const x=hexById(h.id);return `<span class="hbadge q-${h.q||'silver'} ${h.fused?'fused':''} ${x.curse?'curse':''}">${h.q==='prismatic'?'🌈':h.q==='gold'?'🥇':'🥈'}${x.icon}${x.name}${h.fused?'⚡融合':''}</span>`}).join('');
 $('energy').textContent='🔶 '+B.energy+'/3';
 $('piles').textContent=`抽牌堆${B.drawPile.length} · 弃牌堆${B.discard.length}`;
 $('hand').innerHTML=B.hand.map((inst,i)=>{const c=cardById(inst.id);
 let cost=c.cost;if(B.firstCard&&hasHex('swift').length)cost=Math.max(0,cost-hexMult('swift'));
-return `<div class="card r${c.r} ${B.energy<cost?'unafford':''}" onclick="playCard(${i})">
-<div class="cost">${cost}</div><div class="ic">${c.icon}</div><div class="cn">${c.name}${inst.up?'+':''}</div><div class="cd2">${c.desc}</div></div>`}).join('');
+const n=B.hand.length,mid=(n-1)/2;return `<div class="card r${c.r} ${B.energy<cost?'unafford':''}" style="--r:${(i-mid)*5}deg;--y:${Math.abs(i-mid)*7}px" onclick="playCard(${i})">
+<div class="cost">${cost}</div><img class="art" src="${CARDART[c.type]}"><div class="ic">${c.icon}</div><div class="cn">${c.name}${inst.up?'+':''}</div><div class="cd2">${c.desc}</div></div>`}).join('');
 }
 
 /* ===== 宠物界面 ===== */
@@ -633,7 +676,7 @@ function renderPets(){
 $('petinfo').innerHTML=`🥚 宠物蛋 ×${save.eggs} · 🍖 宠物粮 ×${save.food} · 图鉴 ${Object.keys(save.pets).length}/12 · 点已拥有宠物设为出战`;
 $('petgrid').innerHTML=PETS.map(p=>{const o=save.pets[p.id];
 return `<div class="petcell ${save.sel===p.id?'sel':''} ${o?'':'locked'}" onclick="selectPet('${p.id}')">
-<span class="pf">${o?p.icon:'❓'}</span><div class="pn">${o?p.name:'???'}</div>
+<span class="pf">${o?petFace(p):'❓'}</span><div class="pn">${o?p.name:'???'}</div>
 <div class="pd">${p.rarity}${o?`<br>Lv${o.lv} ${FORMS[formOf(o.lv)]}<br>羁绊 ${o.bond}/5 ${o.bond>=5?'💞':''}`:'<br>未孵化'}</div></div>`}).join('');
 const p=petById(save.sel),o=save.pets[p.id],need=o.lv*30;
 $('petdetail').innerHTML=`<span style="font-size:30px">${p.icon}</span> <b>${p.name}</b>（${p.rarity} · ${FORMS[formOf(o.lv)]}）Lv${o.lv} 经验 ${o.exp}/${need}<br>
