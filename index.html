@@ -151,6 +151,69 @@ h1{font-size:52px;text-shadow:0 0 44px rgba(245,197,66,.55),0 4px 18px #000}
 .panel{background:rgba(24,10,48,.84);backdrop-filter:blur(10px);border-color:#f5c54255}
 #hero{filter:drop-shadow(0 0 16px #c084fcaa)}
 #log{text-shadow:0 2px 8px #000}
+
+/* ===== v3 战斗舞台：全身立绘+全套动画 ===== */
+#stage{position:relative;height:342px;flex:none;margin-top:2px;overflow:visible}
+#stage .ground{position:absolute;left:-12%;right:-12%;bottom:2px;height:132px;transform:perspective(320px) rotateX(56deg);transform-origin:bottom;background:repeating-linear-gradient(90deg,transparent 0 46px,rgba(245,197,66,.13) 46px 48px),repeating-linear-gradient(0deg,transparent 0 30px,rgba(192,132,252,.14) 30px 32px),radial-gradient(62% 95% at 50% 0%,rgba(245,197,66,.24),rgba(88,28,135,.30) 48%,rgba(10,4,24,.0) 74%);border-top:2px solid rgba(245,197,66,.5);border-radius:50%}
+#stage .fog{position:absolute;left:0;right:0;bottom:14px;height:56px;background:radial-gradient(50% 100% at 30% 50%,rgba(192,132,252,.20),transparent 70%),radial-gradient(50% 100% at 75% 50%,rgba(245,197,66,.14),transparent 70%);filter:blur(6px);animation:fogmove 7s ease-in-out infinite alternate;pointer-events:none}
+@keyframes fogmove{from{transform:translateX(-12px)}to{transform:translateX(12px)}}
+.sprite{position:absolute;bottom:30px;text-align:center;z-index:2}
+.sprite>img{object-fit:contain;animation:breathe 2.4s ease-in-out infinite;filter:drop-shadow(0 10px 14px rgba(0,0,0,.75))}
+@keyframes breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.018)}}
+.eshadow{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);width:74%;height:20px;background:radial-gradient(50% 50% at 50% 50%,rgba(0,0,0,.85),transparent 70%);border-radius:50%}
+#heroWrap{left:0;width:36%}
+#heroWrap>img{height:204px}
+#petWrap{left:26%;width:23%;bottom:22px;cursor:pointer;z-index:3}
+#petWrap>img{height:98px}
+#petWrap .petcd{font-size:11px;color:#ffe9a8;text-shadow:0 1px 5px #000;background:rgba(20,8,40,.75);border:1px solid #f5c54288;border-radius:9px;padding:1px 6px;display:inline-block}
+#petWrap.ready>img{filter:drop-shadow(0 0 16px #f5c542)}
+#pstats{position:absolute;left:2px;top:0;z-index:5;font-size:13px;line-height:1.55;text-shadow:0 2px 7px #000;background:rgba(20,8,40,.55);border-radius:10px;padding:3px 8px}
+#enemies{position:absolute;right:0;bottom:0;width:60%;height:100%;display:flex;align-items:flex-end;justify-content:center;gap:0;min-height:0;padding:0}
+.enemy{position:relative;width:52%;bottom:30px;cursor:pointer;text-align:center}
+.enemy.solo{width:72%}
+.enemy.boss{width:84%}
+.enemy .spriteimg{height:172px;object-fit:contain;animation:breathe 2.6s ease-in-out infinite;filter:drop-shadow(0 12px 16px rgba(0,0,0,.8))}
+.enemy.duo .spriteimg{height:146px}
+.enemy.elite .spriteimg{height:206px}
+.enemy.boss .spriteimg{height:244px}
+.enemy.sel .spriteimg{filter:drop-shadow(0 0 20px #f5c542) drop-shadow(0 12px 16px rgba(0,0,0,.8))}
+.enemy.sel .eshadow{background:radial-gradient(50% 50% at 50% 50%,rgba(245,197,66,.75),transparent 70%)}
+.headbar{position:absolute;left:50%;transform:translateX(-50%);top:-42px;width:126px;z-index:4}
+.headbar .nm{font-size:13px;font-weight:800;color:#ffe9a8;text-shadow:0 2px 7px #000}
+.headbar .ebar{margin-top:2px}
+.enemy.dead{pointer-events:none}
+.enemy.dead .spriteimg{animation:dissolve .85s ease-out forwards}
+.enemy.dead .headbar{opacity:0;transition:opacity .3s}
+@keyframes dissolve{to{opacity:0;transform:translateY(-34px) scale(1.12);filter:blur(9px) brightness(2.2)}}
+.lungeR{animation:lungeR .44s ease-in-out}
+@keyframes lungeR{35%{transform:translateX(58px) rotate(5deg) scale(1.06)}}
+.lungeL{animation:lungeL .46s ease-in-out}
+@keyframes lungeL{35%{transform:translateX(-66px) rotate(-5deg) scale(1.07)}}
+.hitshake>img,.hitshake .spriteimg{animation:hitshake .4s ease-in-out!important}
+@keyframes hitshake{0%{transform:translateX(0);filter:brightness(2.6) sepia(1) hue-rotate(-45deg) saturate(4)}25%{transform:translateX(9px) rotate(2deg)}50%{transform:translateX(-8px)}75%{transform:translateX(5px)}100%{transform:translateX(0)}}
+.petjump{animation:petjump .58s ease-in-out}
+@keyframes petjump{35%{transform:translateY(-52px) rotate(-6deg) scale(1.1)}60%{transform:translateY(-8px) rotate(4deg)}}
+#fx{position:absolute;inset:0;pointer-events:none;z-index:9;overflow:visible}
+.slash{position:absolute;width:152px;height:152px;margin:-76px 0 0 -76px;border:11px solid transparent;border-top-color:#fff;border-right-color:#ffd97a;border-radius:50%;filter:drop-shadow(0 0 12px #f5c542);animation:slashfx .34s ease-out forwards}
+@keyframes slashfx{from{transform:rotate(-115deg) scale(.55);opacity:0}35%{opacity:1}to{transform:rotate(65deg) scale(1.25);opacity:0}}
+.spark{position:absolute;width:9px;height:9px;margin:-3px;border-radius:50%;background:#ffd97a;box-shadow:0 0 10px #f5c542;animation:sparkfx .52s ease-out forwards}
+@keyframes sparkfx{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.float{font-size:27px;color:#fff;-webkit-text-stroke:1px #7f1d1d}
+.float.crit{font-size:42px;color:#f5c542;-webkit-text-stroke:1.5px #7c2d12;text-shadow:0 0 22px #f5c542,0 3px 8px #000}
+.float.heal{color:#86efac;-webkit-text-stroke:1px #14532d}
+.shieldring{position:absolute;width:150px;height:190px;margin:-95px 0 0 -75px;border:4px solid #7dd3fc;border-radius:50%;box-shadow:0 0 30px #38bdf8,inset 0 0 30px #38bdf866;animation:ringfx .62s ease-out forwards}
+@keyframes ringfx{from{transform:scale(.45);opacity:0}35%{opacity:1}to{transform:scale(1.18);opacity:0}}
+.pillar{position:absolute;width:84px;height:270px;margin:-250px 0 0 -42px;background:linear-gradient(180deg,transparent,rgba(192,132,252,.75),rgba(255,255,255,.95));filter:blur(5px);border-radius:50%;animation:pillarfx .72s ease-out forwards}
+@keyframes pillarfx{from{transform:scaleY(.15);opacity:0}35%{opacity:1}to{transform:scaleY(1.08);opacity:0}}
+.burst{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;background:radial-gradient(circle,#fff 0,rgba(245,197,66,.85) 32%,transparent 68%);animation:burstfx .48s ease-out forwards}
+@keyframes burstfx{from{transform:scale(.3);opacity:0}35%{opacity:1}to{transform:scale(1.5);opacity:0}}
+#redflash{position:absolute;inset:-8px;background:radial-gradient(transparent 38%,rgba(220,38,38,.6));opacity:0;pointer-events:none;z-index:10}
+#redflash.on{animation:redflash .48s ease-out}
+@keyframes redflash{25%{opacity:1}to{opacity:0}}
+#stage.shake{animation:shk .42s}
+@keyframes shk{20%{transform:translate(-7px,3px)}40%{transform:translate(6px,-3px)}60%{transform:translate(-5px,-2px)}80%{transform:translate(4px,2px)}}
+.petcell .pf img,#petbox .pf img{object-fit:contain;border:none;box-shadow:none;border-radius:0;background:radial-gradient(50% 50% at 50% 60%,rgba(139,92,246,.35),transparent 72%)}
+#homepet img{object-fit:contain;border:none;box-shadow:none;border-radius:0;width:170px;height:170px;filter:drop-shadow(0 14px 22px rgba(0,0,0,.8))}
 </style></head><body>
 <div id="app"><div class="spire"></div><div id="embers"></div><div class="toast" id="toast"></div>
 
@@ -178,11 +241,14 @@ h1{font-size:52px;text-shadow:0 0 44px rgba(245,197,66,.55),0 4px 18px #000}
 
 <section class="screen" id="scr-battle">
   <div class="hud" id="hud-battle"></div>
-  <div id="enemies"></div>
+  <div id="stage"><div class="ground"></div><div class="fog"></div>
+    <div id="pstats"></div>
+    <div class="sprite" id="heroWrap"><img src="assets/hero.webp" alt="勇者"><div class="eshadow"></div></div>
+    <div class="sprite" id="petWrap" onclick="usePetSkill()"></div>
+    <div id="enemies"></div><div id="fx"></div><div id="redflash"></div>
+  </div>
   <div id="log"></div>
   <div id="hexbadges"></div>
-  <div id="playerrow"><div id="hero">🧙</div><div id="pstats" style="font-size:14px;line-height:1.6"></div>
-    <div id="petbox" onclick="usePetSkill()"></div></div>
   <div id="battlebar"><div id="energy"></div><div class="pile" id="piles"></div>
     <button class="btn small" style="flex:1;margin:0" onclick="endTurn()">结束回合 ▶</button></div>
   <div id="hand"></div>
@@ -301,16 +367,16 @@ const PETS=[
 ].map(a=>({id:a[0],name:a[1],icon:a[2],rarity:a[3],skill:a[4],cd:a[5],school:a[6],dmg:a[7],pow:a[8]}));
 const petById=id=>PETS.find(p=>p.id===id);
 const CARDART={atk:'assets/card-atk.webp',skill:'assets/card-def.webp',power:'assets/card-pow.webp'};
-const PETART={zhouzhou:'assets/pet-cat.webp',dog:'assets/pet-dog.webp',turtle:'assets/pet-turtle.webp',fox:'assets/pet-fox.webp',dragon:'assets/pet-dragon.webp',unicorn:'assets/pet-unicorn.webp'};
+const PETART={zhouzhou:'assets/pet-zhouzhou.webp',dog:'assets/pet-dog2.webp',turtle:'assets/pet-turtle2.webp',rabbit:'assets/pet-rabbit.webp',fox:'assets/pet-fox2.webp',owl:'assets/pet-owl.webp',panda:'assets/pet-panda.webp',snake:'assets/pet-snake.webp',penguin:'assets/pet-penguin.webp',dragon:'assets/pet-dragon2.webp',slime:'assets/pet-slime.webp',unicorn:'assets/pet-unicorn2.webp'};
 const BOSSART=['assets/boss-1.webp','assets/boss-2.webp','assets/boss-3.webp'];
 const petFace=p=>PETART[p.id]?`<img src="${PETART[p.id]}" alt="">`:p.icon;
 const FORMS=['幼年','成年','传说形态'];
 
 /* ===== 敌人 8+4+3 ===== */
 const ENEMIES={
-normal:[['史莱姆','🟢',28,7],['骷髅兵','💀',34,8],['哥布林','👺',30,9],['毒蜘蛛','🕷️',26,7],['石像鬼','🗿',44,8],['暗影蝠','🦇',24,10],['蘑菇怪','🍄',36,7],['火焰小鬼','👹',32,11]],
-elite:[['骷髅骑士','☠️',78,14],['剧毒女王','👸',70,13],['熔岩巨人','🌋',105,15],['暗影刺客','🥷',66,17]],
-boss:[['余烬守卫','🛡️',150,16],['深渊魔龙','🐲',190,19],['尖塔之主','👑',250,22]]};
+normal:[['史莱姆','🟢',28,7,'mob-slime'],['骷髅兵','💀',34,8,'mob-skeleton'],['哥布林','👺',30,9,'mob-goblin'],['毒蜘蛛','🕷️',26,7,'mob-spider'],['石像鬼','🗿',44,8,'mob-gargoyle'],['暗影蝠','🦇',24,10,'mob-bat'],['蘑菇怪','🍄',36,7,'mob-mushroom'],['火焰小鬼','👹',32,11,'mob-imp']],
+elite:[['骷髅骑士','☠️',78,14,'elite-knight'],['剧毒女王','👸',70,13,'elite-queen'],['熔岩巨人','🌋',105,15,'elite-golem'],['暗影刺客','🥷',66,17,'elite-assassin']],
+boss:[['余烬守卫','🛡️',150,16,'boss-guard'],['深渊魔龙','🐲',190,19,'boss-dragon'],['尖塔之主','👑',250,22,'boss-lord']]};
 
 /* ===== 宠物存档 ===== */
 let save;
@@ -462,7 +528,7 @@ let list=[];
 if(kind==='boss'){const b=ENEMIES.boss[Math.min(2,G.floor/4-1)];list=[b]}
 else if(kind==='elite')list=[pick(ENEMIES.elite)];
 else{const n=G.floor<3?1:ri(1,2);for(let i=0;i<n;i++)list.push(pick(ENEMIES.normal))}
-B={kind,enemies:list.map(e=>({name:e[0],icon:e[1],maxhp:Math.round(e[2]*scale),hp:Math.round(e[2]*scale),atk:Math.round(e[3]*scale),block:0,poison:0,weak:0,vuln:0,str:0,intent:null})),
+B={kind,enemies:list.map(e=>({name:e[0],icon:e[1],art:'assets/'+e[4]+'.webp',maxhp:Math.round(e[2]*scale),hp:Math.round(e[2]*scale),atk:Math.round(e[3]*scale),block:0,poison:0,weak:0,vuln:0,str:0,intent:null})),
 energy:3,block:0,str:G.muscle,drawPer:0,blockPer:0,regen:0,thorns:0,turn:1,sel:0,firstCard:true,petCd:0,
 drawPile:shuffle(G.deck.map(c=>({...c}))),hand:[],discard:[]};
 B.enemies.forEach(e=>rollIntent(e));
@@ -507,16 +573,51 @@ let crit=false;const cp=Math.min(.9,.25*hexMult('crit'));
 if(cp&&Math.random()<cp){d*=2;crit=true}
 return{dmg:Math.max(0,Math.round(d)),crit};
 }
-function dealDamage(e,amount,card){
+
+/* ===== 战斗动画 FX ===== */
+let FX=[];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function stagePos(el){const s=$('stage').getBoundingClientRect(),r=el.getBoundingClientRect();
+ return{x:r.left-s.left+r.width/2,y:r.top-s.top+r.height/2}}
+function spawnFx(cls,x,y,txt){const d=document.createElement('div');d.className=cls;
+ d.style.left=x+'px';d.style.top=y+'px';if(txt)d.textContent=txt;$('fx').appendChild(d);
+ setTimeout(()=>d.remove(),950);return d}
+function sparks(x,y,n=12,col){for(let i=0;i<n;i++){const d=spawnFx('spark',x,y);
+ const a=Math.random()*Math.PI*2,dist=36+Math.random()*64;
+ d.style.setProperty('--dx',Math.cos(a)*dist+'px');d.style.setProperty('--dy',Math.sin(a)*dist-24+'px');
+ if(col){d.style.background=col;d.style.boxShadow='0 0 10px '+col}}}
+function enemyEl(i){return document.querySelectorAll('.enemy')[i]}
+function flushFx(){
+ const list=FX;FX=[];
+ list.forEach(f=>{
+  if(f.t==='shake'){$('stage').classList.remove('shake');void $('stage').offsetWidth;$('stage').classList.add('shake');return}
+  if(f.t==='heroHit'){const h=$('heroWrap');h.classList.remove('hitshake');void h.offsetWidth;h.classList.add('hitshake');
+   const rf=$('redflash');rf.classList.remove('on');void rf.offsetWidth;rf.classList.add('on');
+   const p=stagePos(h);spawnFx('float',p.x-16,p.y-70,f.txt);sparks(p.x,p.y,10,'#f87171');return}
+  const el=enemyEl(f.idx);if(!el)return;const p=stagePos(el);
+  if(f.t==='hit'){el.classList.remove('hitshake');void el.offsetWidth;el.classList.add('hitshake');
+   spawnFx('slash',p.x,p.y);sparks(p.x,p.y,f.crit?20:12,f.crit?'#f5c542':undefined);
+   if(f.crit)spawnFx('burst',p.x,p.y);
+   spawnFx('float'+(f.crit?' crit':''),p.x-18,p.y-44,f.txt)}
+  else if(f.t==='float'){spawnFx('float'+(f.cls?' '+f.cls:''),p.x-18,p.y-44,f.txt)}
+  else if(f.t==='death'){sparks(p.x,p.y,26,'#c084fc');spawnFx('burst',p.x,p.y)}
+ });
+}
+function heroAnim(type){const h=$('heroWrap'),p=stagePos(h);
+ h.classList.remove('lungeR');void h.offsetWidth;
+ if(type==='atk')h.classList.add('lungeR');
+ else if(type==='skill')spawnFx('shieldring',p.x,p.y);
+ else if(type==='power'){spawnFx('pillar',p.x,p.y+90);sparks(p.x,p.y+40,16,'#c084fc')}}
+function dealDamage(e,amount,card,crit){
 if(e.hp<=0)return 0;
 const blocked=Math.min(e.block,amount);e.block-=blocked;const real=amount-blocked;e.hp-=real;
-floatText(e,real>0?'-'+real:'格挡');
+FX.push({t:'hit',idx:B.enemies.indexOf(e),txt:crit?'暴击 -'+real:(real>0?'-'+real:'格挡'),crit:!!crit});if(crit)FX.push({t:'shake'});
 if(hasHex('vamp2').length&&real>0)heal(Math.floor(real*.1*hexMult('vamp2')));
 if(card&&card.type==='atk'){
 if(hasHex('venom2').length)e.poison+=3*hexMult('venom2');
 if(hasHex('c_death').length)e.poison+=8;
 if(hasHex('pierce2').length)e.vuln+=hexMult('pierce2');
-const ch=hexMult('chain');if(ch){const t=pick(aliveEnemies());if(t&&t!==e){t.hp-=5*ch;floatText(t,'⚡-'+5*ch)}}
+const ch=hexMult('chain');if(ch){const t=pick(aliveEnemies());if(t&&t!==e){t.hp-=5*ch;FX.push({t:'float',idx:B.enemies.indexOf(t),txt:'⚡-'+5*ch})}}
 }
 if(e.hp<=0)onKill(e);
 return real;
@@ -525,16 +626,11 @@ function heal(n){if(hasHex('c_death').length)n=Math.floor(n/2);G.hp=Math.min(G.m
 function onKill(e){
 G.kills++;const bl=hexMult('blood');if(bl)heal(4*bl);
 if(hasHex('spread').length&&e.poison>0)aliveEnemies().forEach(o=>{if(o!==e)o.poison+=e.poison});
-log(`💀 击杀 ${e.name}`);
+FX.push({t:'death',idx:B.enemies.indexOf(e)});log(`💀 击杀 ${e.name}`);
 }
-function floatText(e,txt){
-if(!B)return;
-const idx=B.enemies.indexOf(e),el=document.querySelectorAll('.enemy')[idx];if(!el)return;
-const d=document.createElement('div');d.className='float';d.textContent=txt;
-d.style.left='30%';d.style.top='10px';el.appendChild(d);setTimeout(()=>d.remove(),1000);
-}
+function floatText(e,txt){if(B)FX.push({t:'float',idx:B.enemies.indexOf(e),txt})}
 function playCard(i){
-if(!B||!B.hand[i])return;
+if(!B||B.busy||B.ending||!B.hand[i])return;
 const inst=B.hand[i],card=cardById(inst.id);
 let cost=card.cost;
 if(B.firstCard&&hasHex('swift').length)cost=Math.max(0,cost-hexMult('swift'));
@@ -542,7 +638,7 @@ if(B.energy<cost){toast('能量不足');return}
 B.energy-=cost;B.hand.splice(i,1);B.discard.push(inst);
 const times=(B.firstCard&&hasHex('echo').length)?2:1;B.firstCard=false;
 for(let t=0;t<times;t++)applyCard(card,inst);
-renderBattle();checkEnd();
+renderBattle();heroAnim(card.type);flushFx();checkEnd();
 }
 function applyCard(card,inst){
 const fx=card.fx,mult=inst.up?1.5:1;
@@ -552,7 +648,7 @@ for(let h=0;h<(fx.hits||1);h++){const ts=fx.rand?[pick(aliveEnemies())]:targets;
 ts.forEach(e=>{if(!e||e.hp<=0)return;let base=fx.dmg*mult;
 if(fx.exec&&e.hp<e.maxhp/2)base*=2;
 if(fx.handBonus)base+=fx.handBonus*B.hand.length;
-const{dmg,crit}=calcDmg(base,card,e);dealDamage(e,dmg,card);
+const{dmg,crit}=calcDmg(base,card,e);dealDamage(e,dmg,card,crit);
 if(crit)log('🎯 暴击！'+dmg)})}
 if(fx.drain)heal(Math.floor(fx.dmg*fx.drain));
 }
@@ -573,7 +669,7 @@ if(fx.copy&&B.hand.length)B.hand.push({...pick(B.hand)});
 log(`${card.icon} ${card.name}`);
 }
 function usePetSkill(){
-if(!B||B.petCd>0)return;
+if(!B||B.busy||B.ending||B.petCd>0)return;
 const p=petById(save.sel),o=save.pets[p.id],pw=petPower(p);
 const atkBonus=1+hexCount('atk')*.15; /* 联动1 */
 const dmg=Math.round(p.dmg*pw*atkBonus);
@@ -592,32 +688,41 @@ if(p.id==='unicorn')heal(Math.round(18*pw));
 const defN=hexCount('def');if(defN)B.block+=5*defN;
 const poiN=hexCount('poison');if(poiN&&target&&target.hp>0)target.poison+=2*poiN;
 if(defN||poiN)log(`🔗 联动生效：${defN?`防御流+${5*defN}格挡 `:''}${poiN?`毒流+${2*poiN}层毒`:''}`);
-B.petCd=petCdMax();renderBattle();checkEnd();
+B.petCd=petCdMax();renderBattle();{const pw2=$('petWrap');pw2.classList.remove('petjump');void pw2.offsetWidth;pw2.classList.add('petjump');const pp=stagePos(pw2);sparks(pp.x,pp.y-30,16,'#86efac')}flushFx();checkEnd();
 }
-function endTurn(){
-if(!B)return;
-/* 毒结算 */
+async function endTurn(){
+if(!B||B.busy||B.ending)return;B.busy=true;
 const plague=hasHex('plague').length?Math.pow(2,hexMult('plague')):1;
 aliveEnemies().forEach(e=>{if(e.poison>0){e.hp-=Math.round(e.poison*plague);floatText(e,'☠️-'+Math.round(e.poison*plague));
 if(!hasHex('acid').length)e.poison=Math.max(0,e.poison-1);if(e.hp<=0)onKill(e)}});
 const burn=hexMult('burn');if(burn)aliveEnemies().forEach(e=>{e.hp-=4*burn;if(e.hp<=0)onKill(e)});
-if(checkEnd())return;
-/* 敌人行动 */
-aliveEnemies().forEach(e=>{
-if(e.intent.t==='atk'){let d=e.intent.v;if(e.weak>0)d=Math.floor(d*.75);
-if(e.poison>0&&hasHex('wither').length)d=Math.floor(d*.7);
-if(hasHex('c_glass').length)d=Math.floor(d*1.5);
-d=Math.max(0,d-hexMult('stone')*2);
-const blocked=Math.min(B.block,d);B.block-=blocked;G.hp-=(d-blocked);
-const th=B.thorns+hexMult('thorn')*6;if(th&&d>0){e.hp-=th;if(e.hp<=0)onKill(e)}
-log(`${e.icon} ${e.name} 攻击 ${d}（格挡${blocked}）`)}
-else if(e.intent.t==='def')e.block+=e.intent.v;
-else e.str+=e.intent.v;
-if(e.weak>0)e.weak--;if(e.vuln>0)e.vuln--;
-e.block=0;rollIntent(e);
-});
+renderBattle();flushFx();
+if(checkEnd()){if(B)B.busy=false;return}
+await sleep(520);
+for(const e of [...aliveEnemies()]){
+ if(!B)break;
+ const idx=B.enemies.indexOf(e),el=enemyEl(idx);
+ if(e.intent.t==='atk'&&el){el.classList.remove('lungeL');void el.offsetWidth;el.classList.add('lungeL');await sleep(240)}
+ if(e.intent.t==='atk'){let d=e.intent.v;if(e.weak>0)d=Math.floor(d*.75);
+  if(e.poison>0&&hasHex('wither').length)d=Math.floor(d*.7);
+  if(hasHex('c_glass').length)d=Math.floor(d*1.5);
+  d=Math.max(0,d-hexMult('stone')*2);
+  const blocked=Math.min(B.block,d);B.block-=blocked;G.hp-=(d-blocked);
+  FX.push({t:'heroHit',txt:(d-blocked)>0?'-'+(d-blocked):'格挡!'});
+  const th=B.thorns+hexMult('thorn')*6;if(th&&d>0){e.hp-=th;FX.push({t:'float',idx,txt:'🌵-'+th});if(e.hp<=0)onKill(e)}
+  log(`${e.icon} ${e.name} 攻击 ${d}（格挡${blocked}）`)}
+ else if(e.intent.t==='def'){e.block+=e.intent.v;log(`${e.name} 防御`)}
+ else{e.str+=e.intent.v;log(`${e.name} 强化力量`)}
+ if(e.weak>0)e.weak--;if(e.vuln>0)e.vuln--;
+ e.block=0;rollIntent(e);
+ renderBattle();flushFx();
+ if(checkEnd()){if(B)B.busy=false;return}
+ await sleep(430);
+}
+if(!B)return;
 B.discard.push(...B.hand);B.hand=[];
 if(hasHex('discard').length)drawCards(hexMult('discard'));
+B.busy=false;
 if(checkEnd())return;
 startTurn();
 }
@@ -626,7 +731,7 @@ if(!B)return false;
 if(G.hp<=0){
 if(hasHex('phoenix2').length&&!G.phoenixUsed){G.phoenixUsed=true;G.hp=Math.round(G.maxhp*.3);toast('🐦‍🔥 不死鸟复活！');renderBattle();return false}
 gameOver(false);return true}
-if(!aliveEnemies().length){battleWin();return true}
+if(!aliveEnemies().length){if(!B.ending){B.ending=true;setTimeout(()=>{if(B)battleWin()},820)}return true}
 return false;
 }
 function battleWin(){
@@ -650,16 +755,17 @@ setTimeout(()=>choiceCard(next),600);
 function renderBattle(){
 if(!B)return;
 $('hud-battle').innerHTML=hudHTML();
-$('enemies').innerHTML=B.enemies.map((e,i)=>e.hp<=0?'<div class="enemy" style="opacity:.25"><span class="face">💀</span><div class="nm">已击杀</div></div>':
-`<div class="enemy ${B.kind==='boss'?'boss':''} ${B.sel===i?'sel':''}" onclick="B.sel=${i};renderBattle()">
-<span class="intent ${e.intent.t}">${e.intent.txt}</span><span class="face">${B.kind==='boss'?`<img src="${BOSSART[Math.min(2,G.floor/4-1)]}">`:B.kind==='elite'?`<img src="assets/boss-1.webp">`:e.icon}</span>
+$('enemies').innerHTML=B.enemies.map((e,i)=>`
+<div class="enemy ${B.kind==='boss'?'boss':B.kind==='elite'?'elite':''} ${B.enemies.length>1?'duo':'solo'} ${B.sel===i?'sel':''} ${e.hp<=0?'dead':''}" onclick="B.sel=${i};renderBattle()">
+<div class="headbar"><span class="intent ${e.intent.t}">${e.intent.txt}</span>
 <div class="nm">${e.name} ${e.block?'🛡️'+e.block:''}</div>
-<div class="ebar"><div class="efill" style="width:${e.hp/e.maxhp*100}%"></div></div>
-<div class="etags">${e.hp}/${e.maxhp}${e.poison?' ☠️'+e.poison:''}${e.weak?' 🌫️'+e.weak:''}${e.vuln?' 🎯'+e.vuln:''}${e.str?' 💪+'+e.str:''}</div></div>`).join('');
-$('pstats').innerHTML=`🧙 勇者 ${B.block?'🛡️格挡 <b style="color:#f5c542">'+B.block+'</b>':''} ${B.str?'💪力量+'+B.str:''}<br><span style="color:#b9a6d9;font-size:12px">回合 ${B.turn} · 点敌人切换目标</span>`;
+<div class="ebar"><div class="efill" style="width:${Math.max(0,e.hp/e.maxhp*100)}%"></div></div>
+<div class="etags">${Math.max(0,e.hp)}/${e.maxhp}${e.poison?' ☠️'+e.poison:''}${e.weak?' 🌫️'+e.weak:''}${e.vuln?' 🎯'+e.vuln:''}${e.str?' 💪+'+e.str:''}</div></div>
+<img class="spriteimg" src="${e.art}" alt="${e.name}"><div class="eshadow"></div></div>`).join('');
+$('pstats').innerHTML=`🧙 勇者 ${B.block?'🛡️格挡 <b style="color:#f5c542">'+B.block+'</b>':''} ${B.str?'💪+'+B.str:''}<br><span style="color:#d8c8f5;font-size:11px">回合 ${B.turn} · 点敌人切换目标</span>`;
 const p=petById(save.sel),o=save.pets[p.id];
-$('petbox').className=B.petCd>0?'cd':'ready';$('petbox').id='petbox';
-$('petbox').innerHTML=`<span class="pf">${petFace(p)}</span><span class="pn">${p.name} Lv${o.lv}</span><br><span style="font-size:11px">${B.petCd>0?'冷却 '+B.petCd+'回合':'✨ 点我放技能'}</span>`;
+$('petWrap').className='sprite '+(B.petCd>0?'cd':'ready');
+$('petWrap').innerHTML=`<img src="${PETART[p.id]}" alt="${p.name}"><div class="eshadow"></div><span class="petcd">${p.name} Lv${o.lv} · ${B.petCd>0?'冷却'+B.petCd:'✨点我技能'}</span>`;
 $('hexbadges').innerHTML=G.hexes.map(h=>{const x=hexById(h.id);return `<span class="hbadge q-${h.q||'silver'} ${h.fused?'fused':''} ${x.curse?'curse':''}">${h.q==='prismatic'?'🌈':h.q==='gold'?'🥇':'🥈'}${x.icon}${x.name}${h.fused?'⚡融合':''}</span>`}).join('');
 $('energy').textContent='🔶 '+B.energy+'/3';
 $('piles').textContent=`抽牌堆${B.drawPile.length} · 弃牌堆${B.discard.length}`;
