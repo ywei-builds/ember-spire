@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache">
+<title>余烬尖塔 · 海克斯版</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+:root{--gold:#f5c542;--purple:#8b5cf6;--bg:#12081f;--panel:rgba(38,20,64,.88);--txt:#f3e9ff;--mut:#b9a6d9}
+html,body{height:100%;background:#0a0514;color:var(--txt);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow:hidden}
+#app{max-width:480px;margin:0 auto;height:100dvh;position:relative;background:radial-gradient(120% 60% at 50% -10%,#4c1d95 0%,#241040 45%,#12081f 100%);overflow:hidden}
+#embers{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.ember{position:absolute;bottom:-10px;border-radius:50%;background:radial-gradient(circle,#ffd97a,#ff7a18);opacity:.8;animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-105dvh) translateX(30px);opacity:0}}
+.spire{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:340px;height:70%;background:linear-gradient(#2a1450,#160a2e);clip-path:polygon(50% 0,62% 18%,70% 100%,30% 100%,38% 18%);opacity:.55;pointer-events:none}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px calc(env(safe-area-inset-bottom,0px) + 12px);overflow-y:auto;scrollbar-width:none}
+.screen.on{display:flex}
+h1{font-size:42px;letter-spacing:6px;text-align:center;background:linear-gradient(#ffe9a8,#f5c542 55%,#b97a12);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 34px rgba(245,197,66,.25);margin-top:9dvh;font-family:"STKaiti","KaiTi",serif}
+.sub{text-align:center;color:var(--mut);margin:8px 0 26px;letter-spacing:2px}
+.btn{display:block;width:100%;padding:15px;border:none;border-radius:16px;font-size:18px;font-weight:700;cursor:pointer;margin:9px 0;color:#2a1600;background:linear-gradient(180deg,#ffe08a,#f5c542 60%,#d99a16);box-shadow:0 6px 22px rgba(245,197,66,.35),inset 0 1px 0 #fff8;transition:transform .08s}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:rgba(139,92,246,.18);color:var(--txt);border:1px solid #8b5cf688;box-shadow:none}
+.btn.small{padding:10px;font-size:15px}
+.hud{display:flex;gap:8px;align-items:center;background:var(--panel);border:1px solid #8b5cf655;border-radius:14px;padding:8px 12px;font-size:14px;backdrop-filter:blur(6px);z-index:5}
+.hud b{color:var(--gold)}
+.hpbar{flex:1;height:12px;background:#0008;border-radius:7px;overflow:hidden;border:1px solid #ffffff22}
+.hpfill{height:100%;background:linear-gradient(90deg,#ef4444,#f97316);transition:width .35s}
+.title{font-size:22px;text-align:center;margin:12px 0 4px;color:#ffe9a8;letter-spacing:3px}
+.hint{text-align:center;color:var(--mut);font-size:13px;margin-bottom:10px}
+/* map */
+#mapwrap{position:relative;flex:1;min-height:560px;margin-top:6px}
+#mapsvg{position:absolute;inset:0;width:100%;height:100%}
+.node{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;border:2px solid #8b5cf6;background:radial-gradient(circle at 35% 30%,#5b3a9e,#241040);display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer;z-index:2;box-shadow:0 0 14px #8b5cf655}
+.node.done{opacity:.35;border-color:#666}
+.node.avail{border-color:var(--gold);box-shadow:0 0 20px #f5c542aa;animation:pulse 1.1s infinite alternate}
+.node.boss{width:66px;height:66px;margin:-33px 0 0 -33px;font-size:34px;border-color:#ef4444;background:radial-gradient(circle at 35% 30%,#7f1d1d,#2a0a12)}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.13)}}
+.floorlab{position:absolute;left:2px;font-size:11px;color:var(--mut);transform:translateY(-50%)}
+/* battle */
+#enemies{display:flex;gap:10px;justify-content:center;min-height:168px;align-items:flex-end;padding-top:8px}
+.enemy{text-align:center;cursor:pointer;position:relative;width:31%}
+.enemy .face{font-size:66px;filter:drop-shadow(0 8px 14px #000c);animation:bob 2.2s ease-in-out infinite;display:block}
+.enemy.boss .face{font-size:92px}
+.enemy.sel .face{filter:drop-shadow(0 0 18px #f5c542)}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.enemy .nm{font-size:13px;color:#ffe9a8}
+.intent{display:inline-block;background:#7f1d1dcc;border:1px solid #ef4444;border-radius:10px;padding:2px 8px;font-size:12px;margin-bottom:3px}
+.intent.def{background:#1e3a5fcc;border-color:#3b82f6}.intent.buf{background:#4c1d95cc;border-color:var(--purple)}
+.ebar{height:10px;background:#000a;border-radius:6px;overflow:hidden;margin-top:3px;border:1px solid #fff3}
+.efill{height:100%;background:linear-gradient(90deg,#dc2626,#f59e0b)}
+.etags{font-size:11px;color:#a7f3d0;min-height:15px}
+#playerrow{display:flex;align-items:center;gap:10px;margin:4px 0}
+#hero{font-size:52px;filter:drop-shadow(0 6px 10px #000)}
+#petbox{margin-left:auto;text-align:center;background:var(--panel);border:1px solid var(--gold);border-radius:14px;padding:5px 10px;cursor:pointer;min-width:92px}
+#petbox .pf{font-size:36px;display:block}
+#petbox .pn{font-size:11px;color:#ffe9a8}
+#petbox.cd{opacity:.55;border-color:#666}
+#petbox.ready{box-shadow:0 0 18px #f5c54299;animation:pulse .8s infinite alternate}
+#hexbadges{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0}
+.hbadge{font-size:11px;background:#3b2166;border:1px solid var(--purple);border-radius:10px;padding:2px 8px}
+.hbadge.fused{border-color:var(--gold);color:#ffe9a8;box-shadow:0 0 10px #f5c54266}
+.hbadge.curse{border-color:#ef4444;color:#fecaca;background:#450a0a}
+#log{min-height:20px;text-align:center;color:#ffe9a8;font-size:14px;margin:2px 0}
+#hand{display:flex;gap:7px;justify-content:center;align-items:flex-end;min-height:158px;padding:4px 0 calc(env(safe-area-inset-bottom,0px) + 2px)}
+.card{width:19%;min-width:64px;max-width:92px;aspect-ratio:5/7.4;border-radius:12px;padding:6px 5px;position:relative;cursor:pointer;background:linear-gradient(180deg,#3b2166,#1d0f38);border:2px solid #9ca3af;transition:transform .12s;display:flex;flex-direction:column}
+.card:hover{transform:translateY(-12px) scale(1.06);z-index:3}
+.card.r1{border-color:#60a5fa;box-shadow:0 0 12px #3b82f666}
+.card.r2{border-color:#c084fc;box-shadow:0 0 16px #a855f788}
+.card.r3{border-color:var(--gold);box-shadow:0 0 20px #f5c542aa}
+.card .cost{position:absolute;top:-7px;left:-7px;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe08a,#d97706);color:#2a1600;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px;border:2px solid #fff3}
+.card .ic{font-size:30px;text-align:center;margin-top:5px}
+.card .cn{font-size:12px;font-weight:700;text-align:center;color:#ffe9a8;line-height:1.2}
+.card .cd2{font-size:10px;color:var(--mut);text-align:center;line-height:1.35;margin-top:3px;overflow:hidden}
+.card.unafford{opacity:.45;filter:grayscale(.6)}
+#battlebar{display:flex;gap:8px;align-items:center}
+#energy{font-size:20px;color:var(--gold);font-weight:800;white-space:nowrap}
+.pile{font-size:12px;color:var(--mut);white-space:nowrap}
+/* choices */
+.choices{display:flex;gap:10px;justify-content:center;margin-top:14px}
+.choice{flex:1;min-width:0;max-width:140px;aspect-ratio:5/7.6;border-radius:16px;padding:12px 8px;cursor:pointer;background:linear-gradient(180deg,#43267a,#1d0f38);border:2px solid #9ca3af;text-align:center;animation:flipin .45s both;display:flex;flex-direction:column}
+.choice:nth-child(2){animation-delay:.12s}.choice:nth-child(3){animation-delay:.24s}
+@keyframes flipin{from{transform:rotateY(90deg) translateY(18px);opacity:0}to{transform:none;opacity:1}}
+.choice.r1{border-color:#60a5fa;box-shadow:0 0 16px #3b82f677}
+.choice.r2{border-color:#c084fc;box-shadow:0 0 22px #a855f7aa}
+.choice.r3{border-color:var(--gold);box-shadow:0 0 30px #f5c542cc;background:linear-gradient(180deg,#6b4a08,#2a1a04)}
+.choice.curse{border-color:#ef4444;box-shadow:0 0 26px #ef4444aa;background:linear-gradient(180deg,#5b1010,#200505)}
+.choice .ic{font-size:46px;margin:8px 0}
+.choice .cn{font-weight:800;color:#ffe9a8;font-size:16px}
+.choice .school{font-size:11px;color:var(--mut);margin:3px 0}
+.choice .cd2{font-size:12px;line-height:1.5;color:#e9d5ff}
+.choice:active{transform:scale(.96)}
+/* pets */
+.petgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.petcell{background:var(--panel);border:2px solid #8b5cf655;border-radius:16px;padding:10px 6px;text-align:center;cursor:pointer}
+.petcell.sel{border-color:var(--gold);box-shadow:0 0 18px #f5c54288}
+.petcell.locked{opacity:.4;filter:grayscale(1)}
+.petcell .pf{font-size:44px;display:block}
+.petcell .pn{font-size:13px;font-weight:700;color:#ffe9a8}
+.petcell .pd{font-size:11px;color:var(--mut);line-height:1.5}
+.panel{background:var(--panel);border:1px solid #8b5cf655;border-radius:16px;padding:14px;margin-top:12px;font-size:14px;line-height:1.8}
+.panel b{color:var(--gold)}
+.stars{color:var(--gold);letter-spacing:2px}
+.float{position:absolute;font-weight:900;font-size:24px;color:#fca5a5;text-shadow:0 2px 6px #000;animation:floatup 1s both;pointer-events:none;z-index:9}
+@keyframes floatup{to{transform:translateY(-56px);opacity:0}}
+.choice.q-silver{border-color:#c0c6d4;box-shadow:0 0 14px #c0c6d466;background:linear-gradient(180deg,#3a4152,#171b26)}
+.choice.q-gold{border-color:#f5c542;box-shadow:0 0 26px #f5c542bb;background:linear-gradient(180deg,#6b4a08,#2a1a04)}
+.choice.q-prismatic{border:3px solid transparent;background:linear-gradient(#2a1450,#160a2e) padding-box,conic-gradient(from var(--a,0deg),#ff5f6d,#ffc371,#8aff80,#5fd4ff,#c084fc,#ff5f6d) border-box;box-shadow:0 0 34px #c084fcaa;animation:prism 2.4s linear infinite,flipin .45s both}
+@property --a{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes prism{to{--a:360deg}}
+.qtag{font-size:12px;font-weight:800;letter-spacing:2px}
+.q-silver .qtag{color:#d7dce8}.q-gold .qtag{color:#f5c542}.q-prismatic .qtag{background:linear-gradient(90deg,#ff5f6d,#ffc371,#8aff80,#5fd4ff,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.refreshbtn{margin-top:auto;padding:8px 4px;border-radius:10px;border:1px solid #8b5cf6;background:rgba(139,92,246,.25);color:#e9d5ff;font-size:13px;cursor:pointer;width:100%}
+.refreshbtn:disabled{opacity:.45;cursor:default}
+.hbadge.q-gold{border-color:#f5c542;color:#ffe9a8}.hbadge.q-prismatic{border-color:#c084fc;color:#f5d0fe;box-shadow:0 0 12px #c084fc88}.hbadge.q-silver{border-color:#c0c6d4;color:#e5e9f2}
+.toast{position:absolute;left:50%;top:16%;transform:translateX(-50%);background:#000d;border:1px solid var(--gold);color:#ffe9a8;padding:10px 18px;border-radius:14px;z-index:20;font-size:15px;display:none;text-align:center;max-width:88%}
+</style></head><body>
+<div id="app"><div class="spire"></div><div id="embers"></div><div class="toast" id="toast"></div>
+
+<section class="screen on" id="scr-home">
+  <h1>余烬尖塔</h1><div class="sub">杀戮尖塔 × 海克斯 × 宠物养成</div>
+  <div id="homepet" style="text-align:center;font-size:64px"></div>
+  <div class="hint" id="homeinfo"></div>
+  <button class="btn" onclick="startRun()">🔥 开始爬塔（12层）</button>
+  <button class="btn ghost" onclick="showPets('home')">🐾 宠物养成 / 图鉴</button>
+  <button class="btn ghost" onclick="showHelp()">📜 玩法说明</button>
+  <div class="panel" id="help" style="display:none">
+    <b>核心</b>：选路爬12层，回合制打牌（看敌人意图），胜利三选一新卡，每3层海克斯三选一，4/8/12层Boss。<br>
+    <b>海克斯融合</b>：两张同流派海克斯自动融合⚡，效果翻倍。<br>
+    <b>诅咒海克斯</b>：红色卡，强力但带代价。<br><b>品质</b>：银60%/金30%/彩10%（固定概率），金色效果×2，彩色×3.5且带棱彩共鸣（每张彩+10%伤害、开局多抽1）。每个选项可单独刷新1次。<br>
+    <b>宠物</b>：战斗掉蛋孵化，喂食升级、进化三形态，主动技冷却释放；羁绊满5解锁专属海克斯。<br>
+    <b>联动</b>：攻击流海克斯每张+15%宠物伤害；抽牌流每2张-1宠物冷却；防御流每张宠物技附带5格挡；毒流每张宠物技附带2层毒。
+  </div>
+</section>
+
+<section class="screen" id="scr-map">
+  <div class="hud" id="hud-map"></div>
+  <div class="title">🗼 选择路线</div><div class="hint" id="maphint">点击发光节点前进 · ⚔战斗 👹精英 🏕休息 🛒商店 ❓事件 👑Boss</div>
+  <div id="mapwrap"><svg id="mapsvg"></svg></div>
+</section>
+
+<section class="screen" id="scr-battle">
+  <div class="hud" id="hud-battle"></div>
+  <div id="enemies"></div>
+  <div id="log"></div>
+  <div id="hexbadges"></div>
+  <div id="playerrow"><div id="hero">🧙</div><div id="pstats" style="font-size:14px;line-height:1.6"></div>
+    <div id="petbox" onclick="usePetSkill()"></div></div>
+  <div id="battlebar"><div id="energy"></div><div class="pile" id="piles"></div>
+    <button class="btn small" style="flex:1;margin:0" onclick="endTurn()">结束回合 ▶</button></div>
+  <div id="hand"></div>
+</section>
+
+<section class="screen" id="scr-choice">
+  <div class="hud" id="hud-choice"></div>
+  <div class="title" id="choicetitle"></div><div class="hint" id="choicehint"></div>
+  <div class="choices" id="choices"></div>
+  <button class="btn ghost small" id="skipbtn" onclick="skipChoice()">跳过（+15金币）</button>
+</section>
+
+<section class="screen" id="scr-pets">
+  <div class="title">🐾 宠物养成</div><div class="hint" id="petinfo"></div>
+  <div style="display:flex;gap:8px"><button class="btn small" style="flex:1" onclick="hatchEgg()">🥚 孵化宠物蛋</button>
+  <button class="btn small ghost" style="flex:1" onclick="feedPet()">🍖 喂食出战宠</button></div>
+  <div class="petgrid" id="petgrid"></div>
+  <div class="panel" id="petdetail"></div>
+  <button class="btn ghost" onclick="backFromPets()">← 返回</button>
+</section>
+
+<section class="screen" id="scr-end">
+  <h1 id="endtitle" style="margin-top:14dvh"></h1><div class="sub" id="endsub"></div>
+  <div class="panel" id="endstats"></div>
+  <button class="btn" onclick="startRun()">🔥 再来一局</button>
+  <button class="btn ghost" onclick="showPets('end')">🐾 宠物养成</button>
+  <button class="btn ghost" onclick="goHome()">🏠 回主页</button>
+</section>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rnd(a,b+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+function toast(t,ms=2200){const e=$('toast');e.innerHTML=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',ms)}
+for(let i=0;i<26;i++){const d=document.createElement('div');d.className='ember';const s=rnd(2,6);d.style.cssText=`left:${rnd(0,100)}%;width:${s}px;height:${s}px;animation-duration:${rnd(6,15)}s;animation-delay:${-rnd(0,15)}s`;$('embers').appendChild(d)}
+
+/* ===== 数据：60张卡 ===== */
+/* type atk/skill/power, r稀有度0白1蓝2紫3金 */
+const CARDS=[
+['strike','打击','🗡️',1,0,'atk','造成6点伤害',{dmg:6}],['defend','防御','🛡️',1,0,'skill','获得5点格挡',{block:5}],
+['bash','重击','🔨',2,0,'atk','造成8伤害，2层易伤',{dmg:8,vuln:2}],['quick','快攻','⚡',0,0,'atk','造成4点伤害',{dmg:4}],
+['guard','守势','🧱',1,0,'skill','获得8点格挡',{block:8}],['draw1','灵感','💡',0,1,'skill','抽2张牌',{draw:2}],
+['twin','双连斩','⚔️',1,1,'atk','造成5点伤害2次',{dmg:5,hits:2}],['poison','毒刃','☠️',1,1,'atk','造成4伤害，3层毒',{dmg:4,poison:3}],
+['fireball','火球','🔥',2,1,'atk','对所有敌人10伤害',{dmg:10,aoe:1}],['heal','治愈','💚',1,1,'skill','回复7点生命',{heal:7}],
+['energy','蓄能','🔋',0,1,'skill','获得1点能量',{energy:1}],['weak','虚弱咒','🌫️',1,1,'skill','敌人2层虚弱',{weak:2}],
+['iron','铁壁','🏰',2,1,'skill','获得14点格挡',{block:14}],['rage','狂怒','😤',1,2,'power','力量+2',{str:2}],
+['blade','飞刀','🔪',0,1,'atk','造成3伤害，抽1张',{dmg:3,draw:1}],['heavy','巨剑','🪓',3,2,'atk','造成24点伤害',{dmg:24}],
+['vamp','吸血斩','🧛',2,2,'atk','造成9伤害，回复等量一半',{dmg:9,drain:.5}],['storm','雷暴','🌩️',3,2,'atk','所有敌人14伤害',{dmg:14,aoe:1}],
+['shieldwall','盾墙','🧿',2,2,'skill','格挡12，抽1张',{block:12,draw:1}],['focus','专注','🎯',1,2,'power','每回合多抽1张',{drawPer:1}],
+['execute','处决','💀',2,3,'atk','造成16伤害，目标半血以下翻倍',{dmg:16,exec:1}],
+['meteor','陨星','☄️',3,3,'atk','所有敌人22伤害',{dmg:22,aoe:1}],['phoenix','凤凰羽','🪶',2,3,'skill','回复16，抽2张',{heal:16,draw:2}],
+['time','时停','⏳',0,3,'skill','获得2能量，抽2张',{energy:2,draw:2}],['pierce','穿刺','🏹',1,1,'atk','造成8点伤害',{dmg:8}],
+['sweep','横扫','🌀',1,1,'atk','所有敌人5伤害',{dmg:5,aoe:1}],['venom','剧毒瓶','🧪',1,2,'skill','所有敌人4层毒',{poison:4,aoe:1}],
+['thorns','荆棘术','🌵',1,1,'power','反伤+3',{thorns:3}],['meditate','冥想','🧘',1,1,'skill','抽3张牌',{draw:3}],
+['charge','冲锋','🐎',1,0,'atk','造成7伤害',{dmg:7}],['parry','招架','🤺',0,1,'skill','获得4格挡，抽1张',{block:4,draw:1}],
+['flurry','乱舞','🌪️',2,2,'atk','造成4伤害4次',{dmg:4,hits:4}],['snipe','狙击','🔭',2,1,'atk','造成15伤害',{dmg:15}],
+['curseblade','诅咒刃','🗡️',1,2,'atk','造成11伤害，失去3生命',{dmg:11,self:3}],
+['bloodpact','血契','🩸',0,2,'skill','失去5生命，获得2能量抽2',{self:5,energy:2,draw:2}],
+['fortify','加固','⛏️',1,0,'skill','获得6格挡',{block:6}],['jab','刺拳','👊',0,0,'atk','造成3点伤害',{dmg:3}],
+['upper','升龙拳','🥊',2,1,'atk','造成13伤害',{dmg:13}],['frost','冰霜','❄️',1,1,'atk','造成5伤害，2层虚弱',{dmg:5,weak:2}],
+['lightning','闪电链','⚡',2,2,'atk','造成8伤害3次随机目标',{dmg:8,hits:3,rand:1}],
+['drain2','汲取','🦟',1,1,'atk','造成6伤害回复3',{dmg:6,heal:3}],['armor','重甲','🦾',2,2,'power','每回合+4格挡',{blockPer:4}],
+['berserk','狂战','👹',2,3,'power','力量+4，失去6生命',{str:4,self:6}],['combo','连击','🎴',0,2,'atk','造成2伤害3次',{dmg:2,hits:3}],
+['anchor','船锚','⚓',2,1,'atk','造成12伤害，获得6格挡',{dmg:12,block:6}],['smoke','烟雾弹','💨',1,1,'skill','格挡7，敌人虚弱1',{block:7,weak:1}],
+['adrenaline','肾上腺素','💉',0,2,'skill','获得1能量，抽1张',{energy:1,draw:1}],['doom','末日','🌑',3,3,'atk','造成34点伤害',{dmg:34}],
+['regen','再生','🌱',1,2,'power','每回合回复3生命',{regen:3}],['mirror','镜像','🪞',2,3,'skill','复制手牌中一张牌',{copy:1}],
+['spark','火花','✨',0,0,'atk','造成2伤害，1层毒',{dmg:2,poison:1}],['wall2','石墙','🪨',3,1,'skill','获得22点格挡',{block:22}],
+['assassin','暗杀','🥷',2,2,'atk','造成18伤害，1层易伤',{dmg:18,vuln:1}],['holy','圣光','🌟',2,2,'atk','所有敌人8伤害，回复6',{dmg:8,aoe:1,heal:6}],
+['trap','陷阱','🪤',1,1,'skill','敌人5层毒',{poison:5}],['wind','疾风步','🍃',0,1,'skill','抽1张，获得3格挡',{draw:1,block:3}],
+['titan','泰坦之拳','🦍',3,2,'atk','造成20伤害，2层易伤',{dmg:20,vuln:2}],['leech','水蛭','🐛',1,0,'atk','造成4伤害回复2',{dmg:4,heal:2}],
+['ward','结界','🔮',1,2,'skill','格挡9，回复4',{block:9,heal:4}],['finale','终幕','🎭',2,3,'atk','造成10伤害，手牌每张+2',{dmg:10,handBonus:2}],
+].map(a=>({id:a[0],name:a[1],icon:a[2],cost:a[3],r:a[4],type:a[5],desc:a[6],fx:a[7]}));
+const cardById=id=>CARDS.find(c=>c.id===id);
+
+/* ===== 海克斯 30 + 诅咒5 ===== */
+const SCHOOLS={atk:'攻击流',def:'防御流',draw:'抽牌流',poison:'毒流',grow:'成长流',curse:'诅咒'};
+const HEXES=[
+['dbl','双倍打击','⚔️','atk',3,'攻击牌伤害×2'],['chain','连锁闪电','⚡','atk',1,'攻击时追加5点闪电伤害'],
+['blood','嗜血','🩸','atk',1,'击杀敌人回复4生命'],['fury','狂怒','🔥','atk',2,'每损失10%生命伤害+15%'],
+['crit','暴击眼','🎯','atk',2,'25%概率暴击×2'],['pierce2','破甲','🪓','atk',1,'攻击附带1层易伤'],
+['thorn','荆棘甲','🌵','def',1,'受击反伤6'],['battery','护盾电池','🔋','def',2,'每回合开始+7格挡'],
+['phoenix2','不死鸟','🐦‍🔥','def',3,'死亡时以30%生命复活(每局1次)'],['vamp2','吸血鬼','🧛','def',2,'造成伤害10%转治疗'],
+['stone','石肤','🪨','def',1,'受到伤害-2'],['regen2','生命源泉','💚','def',1,'每回合回复3生命'],
+['overload','过载','🧠','draw',2,'每回合多抽2张'],['zero','零费狂潮','🌀','draw',2,'0费牌伤害+5'],
+['echo','回响','🔔','draw',3,'每回合第一张牌打出两次'],['discard','弃牌大师','🎴','draw',1,'回合结束弃牌时抽1张'],
+['swift','疾风','🍃','draw',1,'每回合第一张牌费用-1'],['insight','洞察','👁️','draw',1,'战斗开始抽3张'],
+['venom2','剧毒','☠️','poison',2,'攻击附带3层毒'],['plague','瘟疫','🦠','poison',3,'毒伤害翻倍'],
+['burn','燃烧','🌋','poison',1,'回合结束所有敌人4伤害'],['acid','酸液','🧪','poison',1,'毒层数不再衰减'],
+['spread','传染','🕸️','poison',2,'敌人中毒死亡时毒扩散给其他敌人'],['wither','凋零','🥀','poison',1,'中毒敌人攻击-30%'],
+['greed','贪婪','💰','grow',1,'金币收益+60%'],['book','经验书','📖','grow',2,'胜利后额外三选一选卡'],
+['copy2','复制机','🖨️','grow',3,'立即复制一张已有海克斯'],['eggup','育宠师','🥚','grow',1,'宠物蛋掉率翻倍，食物+50%'],
+['muscle','肌肉记忆','💪','grow',2,'每场战斗力量+1(本局永久)'],['luck','幸运币','🍀','grow',2,'选卡/海克斯稀有度提升'],
+/* 诅咒 */
+['c_doom','末日契约','😈','curse',3,'伤害×3，但每回合失去6生命'],['c_glass','玻璃大炮','💎','curse',3,'伤害+80%，受到伤害+50%'],
+['c_blood','血祭','🩸','curse',2,'能量+2，但最大生命-25'],['c_mad','疯狂','🤪','curse',2,'每回合多抽3张，但随机弃2张'],
+['c_death','死神之触','💀','curse',3,'攻击附带8层毒，但治疗效果减半'],
+].map(a=>({id:a[0],name:a[1],icon:a[2],school:a[3],r:a[4],desc:a[5],curse:a[3]==='curse'}));
+const hexById=id=>HEXES.find(h=>h.id===id);
+
+/* ===== 宠物 12 ===== */
+const PETS=[
+['zhouzhou','粥粥','🐱','传说','偷牌：造成伤害并偷取敌人力量',3,'atk',18,4],
+['dog','柴柴','🐕','稀有','猛咬：造成大额伤害',3,'atk',16,3],
+['turtle','玄武龟','🐢','稀有','龟壳：获得大量格挡',4,'def',0,4],
+['rabbit','月兔','🐰','普通','疾跑：抽2张牌',3,'draw',0,2],
+['fox','火狐','🦊','史诗','狐火：所有敌人伤害+毒',4,'poison',12,3],
+['owl','夜枭','🦉','稀有','洞察：抽3张牌',4,'draw',0,3],
+['panda','团团','🐼','史诗','熊掌：伤害并回复',4,'def',12,4],
+['snake','青蛇','🐍','稀有','毒牙：施加大量毒',3,'poison',6,3],
+['penguin','企鹅','🐧','普通','滑冰：格挡+抽牌',3,'def',0,2],
+['dragon','小火龙','🐉','传说','龙息：全屏巨额伤害',5,'atk',26,5],
+['slime','史莱姆','🟢','普通','分裂：回复生命',4,'grow',0,2],
+['unicorn','独角兽','🦄','传说','圣愈：大回复+净化',5,'grow',0,5],
+].map(a=>({id:a[0],name:a[1],icon:a[2],rarity:a[3],skill:a[4],cd:a[5],school:a[6],dmg:a[7],pow:a[8]}));
+const petById=id=>PETS.find(p=>p.id===id);
+const FORMS=['幼年','成年','传说形态'];
+
+/* ===== 敌人 8+4+3 ===== */
+const ENEMIES={
+normal:[['史莱姆','🟢',28,7],['骷髅兵','💀',34,8],['哥布林','👺',30,9],['毒蜘蛛','🕷️',26,7],['石像鬼','🗿',44,8],['暗影蝠','🦇',24,10],['蘑菇怪','🍄',36,7],['火焰小鬼','👹',32,11]],
+elite:[['骷髅骑士','☠️',78,14],['剧毒女王','👸',70,13],['熔岩巨人','🌋',105,15],['暗影刺客','🥷',66,17]],
+boss:[['余烬守卫','🛡️',150,16],['深渊魔龙','🐲',190,19],['尖塔之主','👑',250,22]]};
+
+/* ===== 宠物存档 ===== */
+let save;
+try{save=JSON.parse(localStorage.getItem('emberSpireSave'))}catch(e){}
+if(!save||!save.pets)save={pets:{zhouzhou:{lv:1,exp:0,bond:0}},sel:'zhouzhou',eggs:1,food:5,unlockedHex:{},runs:0,wins:0};
+function persist(){try{localStorage.setItem('emberSpireSave',JSON.stringify(save))}catch(e){}}
+const formOf=lv=>lv>=10?2:lv>=5?1:0;
+const petPower=p=>{const o=save.pets[p.id];if(!o)return 0;return 1+(o.lv-1)*.18+formOf(o.lv)*.5};
+
+/* ===== 局内状态 ===== */
+let G=null,B=null,choiceCb=null,petReturn='home';
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');$(id).scrollTop=0}
+function goHome(){renderHome();show('scr-home')}
+function showHelp(){$('help').style.display=$('help').style.display==='none'?'block':'none'}
+function renderHome(){const p=petById(save.sel),o=save.pets[save.sel];
+ $('homepet').textContent=p.icon;
+ $('homeinfo').innerHTML=`出战宠 <b style="color:#f5c542">${p.name}</b> Lv${o.lv} ${FORMS[formOf(o.lv)]} · 🥚×${save.eggs} 🍖×${save.food} · 已爬${save.runs}局 通关${save.wins}次<br>图鉴 ${Object.keys(save.pets).length}/12`}
+
+function startRun(){
+ save.runs++;persist();
+ G={hp:75,maxhp:75,gold:60,floor:0,deck:['strike','strike','strike','strike','defend','defend','defend','bash','quick','guard'].map(id=>({id,up:0})),
+    hexes:[],muscle:0,phoenixUsed:false,kills:0,map:genMap(),cur:null};
+ choiceHex('🔥 开局海克斯','先选一张强化，决定这局流派',()=>showMap());
+}
+function genMap(){
+ const types=['battle','battle','battle','elite','rest','shop','event'];
+ const floors=[];
+ for(let f=1;f<=12;f++){
+  if(f%4===0){floors.push([{type:'boss',icon:'👑'}]);continue}
+  const n=f===1?3:ri(2,3),nodes=[];
+  for(let i=0;i<n;i++){let t=f<3?pick(['battle','battle','event']):pick(types);nodes.push({type:t,icon:{battle:'⚔️',elite:'👹',rest:'🏕️',shop:'🛒',event:'❓'}[t]})}
+  floors.push(nodes);
+ }
+ return floors;
+}
+function hudHTML(extra=''){return `<span>❤️ <b>${Math.max(0,G.hp)}/${G.maxhp}</b></span><div class="hpbar"><div class="hpfill" style="width:${Math.max(0,G.hp/G.maxhp*100)}%"></div></div><span>🪙<b>${G.gold}</b></span><span>🗼<b>${G.floor}/12</b></span><span>🎴${G.deck.length}</span>${extra}`}
+function showMap(){
+ show('scr-map');$('hud-map').innerHTML=hudHTML();
+ const wrap=$('mapwrap');wrap.querySelectorAll('.node,.floorlab').forEach(e=>e.remove());
+ const W=wrap.clientWidth||420,H=560;let svg='';
+ const pos=G.map.map((nodes,f)=>nodes.map((n,i)=>({x:W*(nodes.length===1?.5:(i+1)/(nodes.length+1)),y:H-30-f*(H-60)/11})));
+ for(let f=0;f<11;f++)for(let i=0;i<pos[f].length;i++)for(let j=0;j<pos[f+1].length;j++)
+   if(Math.abs(i-j)<=1)svg+=`<line x1="${pos[f][i].x}" y1="${pos[f][i].y}" x2="${pos[f+1][j].x}" y2="${pos[f+1][j].y}" stroke="#8b5cf655" stroke-width="2" stroke-dasharray="5 5"/>`;
+ $('mapsvg').setAttribute('viewBox',`0 0 ${W} ${H}`);$('mapsvg').innerHTML=svg;
+ G.map.forEach((nodes,f)=>{const lab=document.createElement('div');lab.className='floorlab';lab.textContent=(f+1)+'层';lab.style.top=pos[f][0].y+'px';wrap.appendChild(lab);
+  nodes.forEach((n,i)=>{const d=document.createElement('div');d.className='node'+(n.type==='boss'?' boss':'')+(f<G.floor?' done':f===G.floor?' avail':'');
+   d.style.left=pos[f][i].x+'px';d.style.top=pos[f][i].y+'px';d.textContent=n.icon;d.title=n.type;
+   if(f===G.floor)d.onclick=()=>enterNode(n);wrap.appendChild(d)})});
+}
+function enterNode(n){
+ G.floor++;
+ if(n.type==='battle'||n.type==='elite'||n.type==='boss')startBattle(n.type);
+ else if(n.type==='rest'){const heal=Math.round(G.maxhp*.3);G.hp=Math.min(G.maxhp,G.hp+heal);toast(`🏕️ 休息回复 ${heal} 生命`);afterFloor()}
+ else if(n.type==='shop')shopChoice();
+ else eventChoice();
+}
+function afterFloor(){
+ if(G.hp<=0)return gameOver(false);
+ if(G.floor>=12)return gameOver(true);
+ if(G.floor%3===0)choiceHex('⚡ 海克斯强化',`第${G.floor}层完成 · 同流派两张自动融合⚡效果翻倍`,showMap);
+ else showMap();
+}
+function shopChoice(){
+ show('scr-choice');$('hud-choice').innerHTML=hudHTML();$('choicetitle').textContent='🛒 商店';$('choicehint').textContent='金币 '+G.gold;
+ const items=[{icon:'💚',name:'治疗药水',desc:'回复25生命 · 40金',fn:()=>{if(G.gold<40)return toast('金币不足');G.gold-=40;G.hp=Math.min(G.maxhp,G.hp+25);afterFloor()}},
+  {icon:'🥚',name:'宠物蛋',desc:'买一颗蛋 · 60金',fn:()=>{if(G.gold<60)return toast('金币不足');G.gold-=60;save.eggs++;persist();toast('🥚 获得宠物蛋，去宠物界面孵化');afterFloor()}},
+  {icon:'🍖',name:'宠物粮×3',desc:'喂食升级 · 30金',fn:()=>{if(G.gold<30)return toast('金币不足');G.gold-=30;save.food+=3;persist();afterFloor()}}];
+ renderChoices(items.map(it=>({...it,r:1,school:'商店'})),it=>it.fn());
+ $('skipbtn').textContent='离开商店';
+}
+function eventChoice(){
+ const ev=pick([
+  {t:'🔮 神秘祭坛',d:'献祭10生命，获得一张随机海克斯',fn:()=>{G.hp-=10;gainHex(pick(HEXES.filter(h=>!h.curse)));afterFloor()}},
+  {t:'🥚 废墟中的蛋',d:'捡到一颗宠物蛋和2份宠物粮',fn:()=>{save.eggs++;save.food+=2;persist();toast('🥚 +1蛋 🍖+2');afterFloor()}},
+  {t:'💰 宝箱',d:'获得70金币',fn:()=>{G.gold+=70;afterFloor()}},
+  {t:'🌿 治愈泉',d:'回复20生命',fn:()=>{G.hp=Math.min(G.maxhp,G.hp+20);afterFloor()}}]);
+ show('scr-choice');$('hud-choice').innerHTML=hudHTML();$('choicetitle').textContent='❓ 事件';$('choicehint').textContent='';
+ renderChoices([{icon:ev.t.slice(0,2),name:ev.t.slice(3),desc:ev.d,r:2,school:'事件'}],()=>ev.fn());
+ $('skipbtn').textContent='绕开（+15金币）';
+}
+function renderChoices(items,cb){
+ choiceCb=cb;const box=$('choices');box.innerHTML='';
+ items.forEach(it=>{const d=document.createElement('div');d.className='choice r'+(it.r||0)+(it.curse?' curse':'');
+  d.innerHTML=`<div class="ic">${it.icon}</div><div class="cn">${it.name}</div><div class="school">${it.school||''}</div><div class="cd2">${it.desc}</div>`;
+  d.onclick=()=>cb(it);box.appendChild(d)});
+}
+function skipChoice(){if(G){G.gold+=15}afterFloor()}
+
+/* ===== 海克斯 ===== */
+const hexCount=s=>G.hexes.filter(h=>hexById(h.id).school===s).length;
+const hasHex=id=>G.hexes.filter(h=>h.id===id);
+const hexMult=id=>hasHex(id).reduce((s,h)=>s+h.mult,0);
+const QUALITY={silver:{name:'🥈 银色',mult:1},gold:{name:'🥇 金色',mult:2},prismatic:{name:'🌈 彩色·棱彩',mult:3.5}};
+function rollQuality(){const x=Math.random();return x<.10?'prismatic':x<.40?'gold':'silver'}
+const prismCount=()=>G.hexes.filter(h=>h.q==='prismatic').length;
+function gainHex(h,q='silver'){
+const inst={id:h.id,mult:QUALITY[q].mult,fused:false,q};G.hexes.push(inst);
+let msg='⚡ 获得'+QUALITY[q].name+'海克斯【'+h.name+'】'+(q!=='silver'?' 效果×'+QUALITY[q].mult:'');
+if(h.id==='c_blood'){G.maxhp-=25;G.hp=Math.min(G.hp,G.maxhp)}
+if(h.id==='copy2'&&G.hexes.length>1){const other=pick(G.hexes.slice(0,-1));G.hexes.push({id:other.id,mult:other.mult,fused:false,q:other.q});msg+=`<br>复制了`}
+/* 融合：同流派两张未融合 */
+if(!h.curse){const mate=G.hexes.find(x=>x!==inst&&!x.fused&&hexById(x.id).school===h.school);
+if(mate){mate.fused=inst.fused=true;mate.mult*=2;inst.mult*=2;
+msg+=`<br>🔥 <b>${SCHOOLS[h.school]}融合！</b>+效果翻倍！`}}
+toast(msg,3000);
+}
+function rollRarity(){const luck=hexCount('grow')&&hasHex('luck').length?.12:0;const x=Math.random()-luck;
+return x<.08?3:x<.30?2:x<.65?1:0}
+function rollHexOption(exclude){
+ let h;
+ if(Math.random()<.18)h=pick(HEXES.filter(x=>x.curse&&!exclude.includes(x.id)));
+ else{const pool=HEXES.filter(x=>!x.curse&&!exclude.includes(x.id));h=pick(pool.length?pool:HEXES.filter(x=>!x.curse))}
+ return{h,q:rollQuality(),refreshed:false};
+}
+function choiceHex(title,hint,cb){
+ show('scr-choice');$('hud-choice').innerHTML=hudHTML();$('choicetitle').textContent=title;
+ $('choicehint').textContent=hint+' · 品质 银60%/金30%/彩10% · 每张可单独刷新1次';
+ $('skipbtn').textContent='跳过（+15金币）';
+ let opts=[rollHexOption([]),rollHexOption([]),rollHexOption([])];
+ const bondHex=Object.keys(save.unlockedHex);
+ if(bondHex.length&&Math.random()<.5)opts[0]={h:hexById(bondHex[0]),q:rollQuality(),refreshed:false};
+ function render(){
+  const box=$('choices');box.innerHTML='';
+  opts.forEach((o,i)=>{const h=o.h,d=document.createElement('div');
+   d.className='choice q-'+o.q+(h.curse?' curse':'');
+   d.innerHTML=`<div class="qtag">${QUALITY[o.q].name}${o.q!=='silver'?' ×'+QUALITY[o.q].mult:''}</div><div class="ic">${h.icon}</div><div class="cn">${h.name}</div>
+    <div class="school">${h.curse?'😈 诅咒海克斯':SCHOOLS[h.school]}${hexCount(h.school)&&!h.curse?` · 已有${hexCount(h.school)}张，选它融合⚡`:''}</div>
+    <div class="cd2">${h.desc}${o.q==='prismatic'?'<br>🌈 棱彩共鸣：+10%伤害、开局多抽1':''}</div>
+    <button class="refreshbtn" ${o.refreshed?'disabled':''}>${o.refreshed?'🔒 已刷新':'🔄 刷新这张（1次）'}</button>`;
+   d.onclick=()=>{gainHex(h,o.q);cb()};
+   d.querySelector('.refreshbtn').onclick=e=>{e.stopPropagation();if(o.refreshed)return;
+     const ex=opts.filter((_,j)=>j!==i).map(x=>x.h.id);opts[i]=rollHexOption(ex);opts[i].refreshed=true;render()};
+   box.appendChild(d)});
+ }
+ render();
+}
+function choiceCard(cb){
+show('scr-choice');$('hud-choice').innerHTML=hudHTML();$('choicetitle').textContent='🎴 选择一张新卡';
+$('choicehint').textContent='构筑你的卡组 · 跳过得15金币';$('skipbtn').textContent='跳过（+15金币）';
+const opts=[];for(let i=0;i<3;i++){const r=rollRarity();const cand=CARDS.filter(c=>c.r===r&&!opts.includes(c));opts.push(pick(cand.length?cand:CARDS))}
+renderChoices(opts.map(c=>({icon:c.icon,name:c.name,desc:`费用${c.cost} · ${c.desc}`,r:c.r,school:{atk:'攻击',skill:'技能',power:'能力'}[c.type]})),
+it=>{const c=opts.find(o=>o.name===it.name);G.deck.push({id:c.id,up:0});toast(`🎴 卡组加入`);cb()});
+}
+
+/* ===== 战斗 ===== */
+function startBattle(kind){
+const scale=1+(G.floor-1)*.14;
+let list=[];
+if(kind==='boss'){const b=ENEMIES.boss[Math.min(2,G.floor/4-1)];list=[b]}
+else if(kind==='elite')list=[pick(ENEMIES.elite)];
+else{const n=G.floor<3?1:ri(1,2);for(let i=0;i<n;i++)list.push(pick(ENEMIES.normal))}
+B={kind,enemies:list.map(e=>({name:e[0],icon:e[1],maxhp:Math.round(e[2]*scale),hp:Math.round(e[2]*scale),atk:Math.round(e[3]*scale),block:0,poison:0,weak:0,vuln:0,str:0,intent:null})),
+energy:3,block:0,str:G.muscle,drawPer:0,blockPer:0,regen:0,thorns:0,turn:1,sel:0,firstCard:true,petCd:0,
+drawPile:shuffle(G.deck.map(c=>({...c}))),hand:[],discard:[]};
+B.enemies.forEach(e=>rollIntent(e));
+if(hasHex('insight').length)drawCards(3*hexMult('insight'));if(prismCount())drawCards(prismCount());
+startTurn(true);show('scr-battle');
+log(kind==='boss'?'👑 Boss战！':kind==='elite'?'👹 精英战！':'⚔️ 战斗开始');
+}
+function rollIntent(e){
+const x=Math.random();
+if(x<.62)e.intent={t:'atk',v:e.atk+e.str,txt:`⚔️ ${e.atk+e.str}`};
+else if(x<.82)e.intent={t:'def',v:8+ri(0,6),txt:'🛡️ 防御'};
+else e.intent={t:'buf',v:2,txt:'💪 强化'};
+}
+function log(t){$('log').innerHTML=t}
+function drawCards(n){
+for(let i=0;i<n;i++){if(!B.drawPile.length){B.drawPile=shuffle(B.discard);B.discard=[]}
+if(B.drawPile.length&&B.hand.length<10)B.hand.push(B.drawPile.pop())}
+}
+function petCdMax(){const p=petById(save.sel);return Math.max(1,p.cd-Math.floor(hexCount('draw')/2))}
+function startTurn(first=false){
+B.energy=3+ (hasHex('c_blood').length?2:0);B.block=0;B.firstCard=true;
+if(!first)B.turn++;
+if(B.petCd>0)B.petCd--;
+const batt=hexMult('battery');if(batt)B.block+=7*batt;
+if(B.blockPer)B.block+=B.blockPer;
+const rg=hexMult('regen2')*3+B.regen;if(rg)G.hp=Math.min(G.maxhp,G.hp+rg);
+if(hasHex('c_doom').length){G.hp-=6*hexMult('c_doom');log('😈 末日契约：失去6生命')}
+drawCards(5+B.drawPer+hexMult('overload')*2+(hasHex('c_mad').length?3:0));
+if(hasHex('c_mad').length)for(let i=0;i<2&&B.hand.length;i++)B.discard.push(B.hand.splice(ri(0,B.hand.length-1),1)[0]);
+renderBattle();checkEnd();
+}
+function aliveEnemies(){return B.enemies.filter(e=>e.hp>0)}
+function calcDmg(base,card,e){
+let d=(base+B.str)*(1+prismCount()*.1);
+if(card&&card.cost===0)d+=5*hexMult('zero');
+if(hasHex('dbl').length)d*=Math.pow(2,hexMult('dbl'));
+if(hasHex('c_doom').length)d*=3;
+if(hasHex('c_glass').length)d*=1.8;
+const fury=hexMult('fury');if(fury)d*=1+fury*.15*Math.floor((1-G.hp/G.maxhp)*10);
+if(e&&e.vuln>0)d*=1.5;
+let crit=false;const cp=Math.min(.9,.25*hexMult('crit'));
+if(cp&&Math.random()<cp){d*=2;crit=true}
+return{dmg:Math.max(0,Math.round(d)),crit};
+}
+function dealDamage(e,amount,card){
+if(e.hp<=0)return 0;
+const blocked=Math.min(e.block,amount);e.block-=blocked;const real=amount-blocked;e.hp-=real;
+floatText(e,real>0?'-'+real:'格挡');
+if(hasHex('vamp2').length&&real>0)heal(Math.floor(real*.1*hexMult('vamp2')));
+if(card&&card.type==='atk'){
+if(hasHex('venom2').length)e.poison+=3*hexMult('venom2');
+if(hasHex('c_death').length)e.poison+=8;
+if(hasHex('pierce2').length)e.vuln+=hexMult('pierce2');
+const ch=hexMult('chain');if(ch){const t=pick(aliveEnemies());if(t&&t!==e){t.hp-=5*ch;floatText(t,'⚡-'+5*ch)}}
+}
+if(e.hp<=0)onKill(e);
+return real;
+}
+function heal(n){if(hasHex('c_death').length)n=Math.floor(n/2);G.hp=Math.min(G.maxhp,G.hp+n)}
+function onKill(e){
+G.kills++;const bl=hexMult('blood');if(bl)heal(4*bl);
+if(hasHex('spread').length&&e.poison>0)aliveEnemies().forEach(o=>{if(o!==e)o.poison+=e.poison});
+log(`💀 击杀 ${e.name}`);
+}
+function floatText(e,txt){
+if(!B)return;
+const idx=B.enemies.indexOf(e),el=document.querySelectorAll('.enemy')[idx];if(!el)return;
+const d=document.createElement('div');d.className='float';d.textContent=txt;
+d.style.left='30%';d.style.top='10px';el.appendChild(d);setTimeout(()=>d.remove(),1000);
+}
+function playCard(i){
+if(!B||!B.hand[i])return;
+const inst=B.hand[i],card=cardById(inst.id);
+let cost=card.cost;
+if(B.firstCard&&hasHex('swift').length)cost=Math.max(0,cost-hexMult('swift'));
+if(B.energy<cost){toast('能量不足');return}
+B.energy-=cost;B.hand.splice(i,1);B.discard.push(inst);
+const times=(B.firstCard&&hasHex('echo').length)?2:1;B.firstCard=false;
+for(let t=0;t<times;t++)applyCard(card,inst);
+renderBattle();checkEnd();
+}
+function applyCard(card,inst){
+const fx=card.fx,mult=inst.up?1.5:1;
+let target=B.enemies[B.sel]&&B.enemies[B.sel].hp>0?B.enemies[B.sel]:aliveEnemies()[0];
+if(fx.dmg){const targets=fx.aoe?aliveEnemies():[target];
+for(let h=0;h<(fx.hits||1);h++){const ts=fx.rand?[pick(aliveEnemies())]:targets;
+ts.forEach(e=>{if(!e||e.hp<=0)return;let base=fx.dmg*mult;
+if(fx.exec&&e.hp<e.maxhp/2)base*=2;
+if(fx.handBonus)base+=fx.handBonus*B.hand.length;
+const{dmg,crit}=calcDmg(base,card,e);dealDamage(e,dmg,card);
+if(crit)log('🎯 暴击！'+dmg)})}
+if(fx.drain)heal(Math.floor(fx.dmg*fx.drain));
+}
+if(fx.block)B.block+=Math.round(fx.block*mult);
+if(fx.draw)drawCards(fx.draw);
+if(fx.energy)B.energy+=fx.energy;
+if(fx.heal)heal(Math.round(fx.heal*mult));
+if(fx.self)G.hp-=fx.self;
+if(fx.str)B.str+=fx.str;
+if(fx.drawPer)B.drawPer+=fx.drawPer;
+if(fx.blockPer)B.blockPer+=fx.blockPer;
+if(fx.regen)B.regen+=fx.regen;
+if(fx.thorns)B.thorns+=fx.thorns;
+if(fx.poison)(fx.aoe?aliveEnemies():[target]).forEach(e=>{if(e)e.poison+=fx.poison});
+if(fx.weak&&target)target.weak+=fx.weak;
+if(fx.vuln&&target)target.vuln+=fx.vuln;
+if(fx.copy&&B.hand.length)B.hand.push({...pick(B.hand)});
+log(`${card.icon} ${card.name}`);
+}
+function usePetSkill(){
+if(!B||B.petCd>0)return;
+const p=petById(save.sel),o=save.pets[p.id],pw=petPower(p);
+const atkBonus=1+hexCount('atk')*.15; /* 联动1 */
+const dmg=Math.round(p.dmg*pw*atkBonus);
+let target=B.enemies[B.sel]&&B.enemies[B.sel].hp>0?B.enemies[B.sel]:aliveEnemies()[0];
+if(p.id==='zhouzhou'&&target){target.str=Math.max(0,target.str-2);dealDamage(target,dmg,null);log(`🐱 粥粥偷牌！造成${dmg}伤害，敌人力量-2`)}
+else if(p.id==='fox'||p.id==='dragon'){aliveEnemies().forEach(e=>{dealDamage(e,dmg,null);if(p.id==='fox')e.poison+=4});log(`${p.icon} ${p.name}全屏${dmg}伤害`)}
+else if(dmg>0&&target){dealDamage(target,dmg,null);log(`${p.icon} ${p.name}造成${dmg}伤害`)}
+if(p.school==='def'||p.id==='turtle')B.block+=Math.round(10*pw);
+if(p.id==='rabbit')drawCards(2); if(p.id==='owl')drawCards(3);
+if(p.id==='penguin'){B.block+=Math.round(8*pw);drawCards(1)}
+if(p.id==='snake'&&target)target.poison+=Math.round(8*pw);
+if(p.id==='panda')heal(Math.round(8*pw));
+if(p.id==='slime')heal(Math.round(10*pw));
+if(p.id==='unicorn')heal(Math.round(18*pw));
+/* 联动3/4 */
+const defN=hexCount('def');if(defN)B.block+=5*defN;
+const poiN=hexCount('poison');if(poiN&&target&&target.hp>0)target.poison+=2*poiN;
+if(defN||poiN)log(`🔗 联动生效：${defN?`防御流+${5*defN}格挡 `:''}${poiN?`毒流+${2*poiN}层毒`:''}`);
+B.petCd=petCdMax();renderBattle();checkEnd();
+}
+function endTurn(){
+if(!B)return;
+/* 毒结算 */
+const plague=hasHex('plague').length?Math.pow(2,hexMult('plague')):1;
+aliveEnemies().forEach(e=>{if(e.poison>0){e.hp-=Math.round(e.poison*plague);floatText(e,'☠️-'+Math.round(e.poison*plague));
+if(!hasHex('acid').length)e.poison=Math.max(0,e.poison-1);if(e.hp<=0)onKill(e)}});
+const burn=hexMult('burn');if(burn)aliveEnemies().forEach(e=>{e.hp-=4*burn;if(e.hp<=0)onKill(e)});
+if(checkEnd())return;
+/* 敌人行动 */
+aliveEnemies().forEach(e=>{
+if(e.intent.t==='atk'){let d=e.intent.v;if(e.weak>0)d=Math.floor(d*.75);
+if(e.poison>0&&hasHex('wither').length)d=Math.floor(d*.7);
+if(hasHex('c_glass').length)d=Math.floor(d*1.5);
+d=Math.max(0,d-hexMult('stone')*2);
+const blocked=Math.min(B.block,d);B.block-=blocked;G.hp-=(d-blocked);
+const th=B.thorns+hexMult('thorn')*6;if(th&&d>0){e.hp-=th;if(e.hp<=0)onKill(e)}
+log(`${e.icon} ${e.name} 攻击 ${d}（格挡${blocked}）`)}
+else if(e.intent.t==='def')e.block+=e.intent.v;
+else e.str+=e.intent.v;
+if(e.weak>0)e.weak--;if(e.vuln>0)e.vuln--;
+e.block=0;rollIntent(e);
+});
+B.discard.push(...B.hand);B.hand=[];
+if(hasHex('discard').length)drawCards(hexMult('discard'));
+if(checkEnd())return;
+startTurn();
+}
+function checkEnd(){
+if(!B)return false;
+if(G.hp<=0){
+if(hasHex('phoenix2').length&&!G.phoenixUsed){G.phoenixUsed=true;G.hp=Math.round(G.maxhp*.3);toast('🐦‍🔥 不死鸟复活！');renderBattle();return false}
+gameOver(false);return true}
+if(!aliveEnemies().length){battleWin();return true}
+return false;
+}
+function battleWin(){
+const kind=B.kind;B=null;
+let gold=Math.round((kind==='boss'?120:kind==='elite'?70:ri(25,45))*(1+.6*hexMult('greed')));
+G.gold+=gold;
+let food=ri(1,2)+(hasHex('eggup').length?1:0);save.food+=food;
+const eggChance=(kind==='normal'?.3:1)*(hasHex('eggup').length?2:1);
+let egg=false;if(Math.random()<eggChance){save.eggs++;egg=true}
+const o=save.pets[save.sel];o.bond++;
+let bondMsg='';
+if(o.bond>=5&&!save.unlockedHex[petById(save.sel).school==='curse'?'dbl':HEXES.find(h=>h.school===petById(save.sel).school&&h.r===3).id]){
+const hid=HEXES.find(h=>h.school===petById(save.sel).school&&h.r===3).id;save.unlockedHex[hid]=1;
+bondMsg=`<br>💞 羁绊解锁专属海克斯进池！`}
+if(hasHex('muscle').length)G.muscle+=hexMult('muscle');
+persist();
+toast(`🏆 胜利！🪙+${gold} 🍖+${food}${egg?' 🥚+宠物蛋！':''}${bondMsg}`,3200);
+const next=()=>{if(hasHex('book').length)choiceCard(afterFloor);else afterFloor()};
+setTimeout(()=>choiceCard(next),600);
+}
+function renderBattle(){
+if(!B)return;
+$('hud-battle').innerHTML=hudHTML();
+$('enemies').innerHTML=B.enemies.map((e,i)=>e.hp<=0?'<div class="enemy" style="opacity:.25"><span class="face">💀</span><div class="nm">已击杀</div></div>':
+`<div class="enemy ${B.kind==='boss'?'boss':''} ${B.sel===i?'sel':''}" onclick="B.sel=${i};renderBattle()">
+<span class="intent ${e.intent.t}">${e.intent.txt}</span><span class="face">${e.icon}</span>
+<div class="nm">${e.name} ${e.block?'🛡️'+e.block:''}</div>
+<div class="ebar"><div class="efill" style="width:${e.hp/e.maxhp*100}%"></div></div>
+<div class="etags">${e.hp}/${e.maxhp}${e.poison?' ☠️'+e.poison:''}${e.weak?' 🌫️'+e.weak:''}${e.vuln?' 🎯'+e.vuln:''}${e.str?' 💪+'+e.str:''}</div></div>`).join('');
+$('pstats').innerHTML=`🧙 勇者 ${B.block?'🛡️格挡 <b style="color:#f5c542">'+B.block+'</b>':''} ${B.str?'💪力量+'+B.str:''}<br><span style="color:#b9a6d9;font-size:12px">回合 ${B.turn} · 点敌人切换目标</span>`;
+const p=petById(save.sel),o=save.pets[p.id];
+$('petbox').className=B.petCd>0?'cd':'ready';$('petbox').id='petbox';
+$('petbox').innerHTML=`<span class="pf">${p.icon}</span><span class="pn">${p.name} Lv${o.lv}</span><br><span style="font-size:11px">${B.petCd>0?'冷却 '+B.petCd+'回合':'✨ 点我放技能'}</span>`;
+$('hexbadges').innerHTML=G.hexes.map(h=>{const x=hexById(h.id);return `<span class="hbadge q-${h.q||'silver'} ${h.fused?'fused':''} ${x.curse?'curse':''}">${h.q==='prismatic'?'🌈':h.q==='gold'?'🥇':'🥈'}${x.icon}${x.name}${h.fused?'⚡融合':''}</span>`}).join('');
+$('energy').textContent='🔶 '+B.energy+'/3';
+$('piles').textContent=`抽牌堆${B.drawPile.length} · 弃牌堆${B.discard.length}`;
+$('hand').innerHTML=B.hand.map((inst,i)=>{const c=cardById(inst.id);
+let cost=c.cost;if(B.firstCard&&hasHex('swift').length)cost=Math.max(0,cost-hexMult('swift'));
+return `<div class="card r${c.r} ${B.energy<cost?'unafford':''}" onclick="playCard(${i})">
+<div class="cost">${cost}</div><div class="ic">${c.icon}</div><div class="cn">${c.name}${inst.up?'+':''}</div><div class="cd2">${c.desc}</div></div>`}).join('');
+}
+
+/* ===== 宠物界面 ===== */
+function showPets(from){petReturn=from;renderPets();show('scr-pets')}
+function backFromPets(){if(petReturn==='map'&&G)showMap();else if(petReturn==='end')show('scr-end');else goHome()}
+function renderPets(){
+$('petinfo').innerHTML=`🥚 宠物蛋 ×${save.eggs} · 🍖 宠物粮 ×${save.food} · 图鉴 ${Object.keys(save.pets).length}/12 · 点已拥有宠物设为出战`;
+$('petgrid').innerHTML=PETS.map(p=>{const o=save.pets[p.id];
+return `<div class="petcell ${save.sel===p.id?'sel':''} ${o?'':'locked'}" onclick="selectPet('${p.id}')">
+<span class="pf">${o?p.icon:'❓'}</span><div class="pn">${o?p.name:'???'}</div>
+<div class="pd">${p.rarity}${o?`<br>Lv${o.lv} ${FORMS[formOf(o.lv)]}<br>羁绊 ${o.bond}/5 ${o.bond>=5?'💞':''}`:'<br>未孵化'}</div></div>`}).join('');
+const p=petById(save.sel),o=save.pets[p.id],need=o.lv*30;
+$('petdetail').innerHTML=`<span style="font-size:30px">${p.icon}</span> <b>${p.name}</b>（${p.rarity} · ${FORMS[formOf(o.lv)]}）Lv${o.lv} 经验 ${o.exp}/${need}<br>
+主动技：${p.skill}（冷却${p.cd}回合）<br>羁绊 ${o.bond}/5 ${o.bond>=5?'💞 已解锁专属海克斯进池':'带它打赢5场解锁专属海克斯'}<br>
+进化：Lv5 成年 / Lv10 传说形态（技能威力大涨）<br>
+<b>🔗 宠物×海克斯联动</b>：攻击流每张+15%宠物伤害 · 抽牌流每2张-1冷却 · 防御流每张附带5格挡 · 毒流每张附带2层毒${G?`<br>当前局联动：攻击+${hexCount('atk')*15}%伤害 / 冷却-${Math.floor(hexCount('draw')/2)} / 格挡+${hexCount('def')*5} / 毒+${hexCount('poison')*2}层`:''}`;
+}
+function selectPet(id){if(!save.pets[id]){toast('还没孵化这只');return}save.sel=id;persist();renderPets()}
+function hatchEgg(){
+if(save.eggs<=0){toast('没有宠物蛋，战斗胜利掉落');return}
+save.eggs--;
+const weights={普通:40,稀有:30,史诗:18,传说:12};
+const unowned=PETS.filter(p=>!save.pets[p.id]);
+let p;
+if(unowned.length&&Math.random()<.75){const pool=[];unowned.forEach(x=>{for(let i=0;i<weights[x.rarity];i++)pool.push(x)});p=pick(pool)}
+else p=pick(PETS);
+if(save.pets[p.id]){save.food+=5;toast(`🥚 孵出重复的${p.icon}${p.name}，转化🍖+5`)}
+else{save.pets[p.id]={lv:1,exp:0,bond:0};toast(`🎉 孵化成功！${p.icon}${p.rarity}宠加入图鉴！`,3200)}
+persist();renderPets();
+}
+function feedPet(){
+if(save.food<=0){toast('没有宠物粮，战斗胜利掉落');return}
+save.food--;const o=save.pets[save.sel],p=petById(save.sel);o.exp+=15;
+let msg=`🍖 ${p.name} 经验+15`;
+while(o.exp>=o.lv*30){o.exp-=o.lv*30;o.lv++;msg+=`<br>⬆️ 升级 Lv${o.lv}！`;
+if(o.lv===5)msg+='<br>✨ 进化为成年形态！';if(o.lv===10)msg+='<br>👑 进化为传说形态！'}
+toast(msg,2800);persist();renderPets();
+}
+function gameOver(win){
+if(win)save.wins++;persist();
+$('endtitle').textContent=win?'👑 通关尖塔！':'💀 倒在尖塔';
+$('endsub').textContent=win?'你就是新的尖塔之主':'余烬未熄，再来一局换个流派';
+$('endstats').innerHTML=`到达层数 <b>${G.floor}/12</b> · 击杀 <b>${G.kills}</b> · 金币 <b>${G.gold}</b><br>
+海克斯 ${G.hexes.length} 张（融合 ${G.hexes.filter(h=>h.fused).length/2} 组）：${G.hexes.map(h=>hexById(h.id).icon+hexById(h.id).name).join('、')||'无'}<br>
+卡组 ${G.deck.length} 张 · 出战宠 ${petById(save.sel).icon}${petById(save.sel).name} 羁绊${save.pets[save.sel].bond}<br>
+🥚×${save.eggs} 🍖×${save.food} · 图鉴 ${Object.keys(save.pets).length}/12`;
+show('scr-end');
+}
+renderHome();
+window.ES={get G(){return G},get B(){return B},save,startRun,showMap,showPets,gainHex,hexById,CARDS,HEXES,PETS,ENEMIES};
+</script></body></html>
