@@ -45,6 +45,8 @@ h1{font-size:42px;letter-spacing:6px;text-align:center;background:linear-gradien
 .enemy .nm{font-size:13px;color:#ffe9a8}
 .intent{display:inline-block;background:#7f1d1dcc;border:1px solid #ef4444;border-radius:10px;padding:2px 8px;font-size:12px;margin-bottom:3px}
 .intent.def{background:#1e3a5fcc;border-color:#3b82f6}.intent.buf{background:#4c1d95cc;border-color:var(--purple)}
+.intent.skill{background:#14532dcc;border-color:#22c55e}
+.eskill{font-size:10px;color:#fde68a;text-shadow:0 1px 4px #000;line-height:1.25}
 .ebar{height:10px;background:#000a;border-radius:6px;overflow:hidden;margin-top:3px;border:1px solid #fff3}
 .efill{height:100%;background:linear-gradient(90deg,#dc2626,#f59e0b)}
 .etags{font-size:11px;color:#a7f3d0;min-height:15px}
@@ -282,6 +284,14 @@ h1{font-size:52px;text-shadow:0 0 44px rgba(245,197,66,.55),0 4px 18px #000}
 .choice.q-prismatic .hexart::after{background-image:linear-gradient(115deg,rgba(255,95,109,.5),rgba(255,195,113,.5),rgba(138,255,128,.5),rgba(95,212,255,.5),rgba(192,132,252,.55),rgba(255,95,109,.5));background-size:300% 100%;mix-blend-mode:screen;opacity:.62;animation:prismslide 1.9s linear infinite}
 @keyframes prismslide{from{background-position:0% 0}to{background-position:300% 0}}
 .choice.q-prismatic .qtag{font-size:11px;letter-spacing:0}
+.chargrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.profcard{background:linear-gradient(180deg,#2a1650cc,#160a30e6);border:2px solid #6d5a8f;border-radius:14px;padding:8px 6px;text-align:center;cursor:pointer}
+.profcard.sel{border-color:#f5c542;box-shadow:0 0 14px #f5c54266}
+.profcard.locked{filter:grayscale(.85) brightness(.62)}
+.profcard img{height:104px;object-fit:contain;filter:drop-shadow(0 6px 10px #000a)}
+.profcard .pn{font-weight:800;color:#ffe9a8;font-size:15px}
+.profcard .pd{font-size:11px;color:#d8c8f5;line-height:1.4}
+.profcard .lock{font-size:11px;color:#fca5a5;font-weight:700}
 </style></head><body>
 <div id="app"><div class="spire"></div><div id="embers"></div><div class="toast" id="toast"></div>
 
@@ -289,15 +299,17 @@ h1{font-size:52px;text-shadow:0 0 44px rgba(245,197,66,.55),0 4px 18px #000}
   <h1>余烬尖塔</h1><div class="sub">杀戮尖塔 × 海克斯 × 宠物养成</div>
   <div id="homepet" style="text-align:center;font-size:64px"></div>
   <div class="hint" id="homeinfo"></div>
+  <div class="hint">👤 选择职业（解锁进度存本地）</div><div class="chargrid" id="chargrid"></div>
   <button class="btn" onclick="startRun()">🔥 开始爬塔（12层）</button>
   <button class="btn ghost" onclick="showPets('home')">🐾 宠物养成 / 图鉴</button>
   <button class="btn ghost" onclick="showHelp()">📜 玩法说明</button>
   <div class="panel" id="help" style="display:none">
-    <b>核心</b>：选路爬12层，回合制打牌（看敌人意图），胜利三选一新卡，每3层海克斯三选一，4/8/12层Boss。<br>
+    <b>核心</b>：选路爬12层，回合制打牌（看敌人意图，每只怪都有专属技能，名字下有说明），胜利三选一新卡，每3层海克斯三选一，4/8/12层Boss。<br>
     <b>海克斯融合</b>：两张同流派海克斯自动融合⚡，效果翻倍。<br>
     <b>诅咒海克斯</b>：红色卡，强力但带代价。<br><b>品质</b>：银60%/金30%/彩10%（固定概率），金色效果×2，彩色×3.5且带棱彩共鸣（每张彩+10%伤害、开局多抽1）。每个选项可单独刷新1次。<br>
     <b>宠物</b>：战斗掉蛋孵化，喂食升级、进化三形态，主动技冷却释放；羁绊满5解锁专属海克斯。<br>
     <b>联动</b>：攻击流海克斯每张+15%宠物伤害；抽牌流每2张-1宠物冷却；防御流每张宠物技附带5格挡；毒流每张宠物技附带2层毒。<br>
+    <b>职业</b>：4个职业各有起始卡组、被动和专属海克斯（选海克斯时混入，带⭐标记）。余烬骑士默认解锁，毒影刺客通关1次，奥术法师通关2次或无伤通关，圣光牧师收集6只宠物。刺客吃毒流、法师吃抽牌流、牧师吃防御流。<br>
     <b>抽牌回能</b>：有抽牌流海克斯时，每抽5张牌+1能量；抽牌流海克斯每2张，每回合开始额外+1能量。卡池有能量涌动/心流/过载核心/余烬储备等回能牌，抽牌构筑选卡必出回能选项。
   </div>
 </section>
@@ -416,11 +428,16 @@ const HEXES=[
 ['greed','贪婪','💰','grow',1,'金币收益+60%'],['book','经验书','📖','grow',2,'胜利后额外三选一选卡'],
 ['copy2','复制机','🖨️','grow',3,'立即复制一张已有海克斯'],['eggup','育宠师','🥚','grow',1,'宠物蛋掉率翻倍，食物+50%'],
 ['muscle','肌肉记忆','💪','grow',2,'每场战斗力量+1(本局永久)'],['luck','幸运币','🍀','grow',2,'选卡/海克斯稀有度提升'],
+/* 职业专属海克斯（每职业2张，选海克斯时混入本职业池） */
+['k_oath','骑士誓言','🛡️','atk',2,'攻击牌伤害+3','knight'],['k_aegis','余烬圣盾','🔰','def',2,'每回合开始+6格挡，受击反伤4','knight'],
+['a_venom','剧毒之刃','🗡️','poison',2,'攻击附带2层毒','assassin'],['a_dance','影舞','🌑','poison',2,'击杀敌人+1能量','assassin'],
+['m_arcane','奥术精通','🔮','draw',2,'每抽4张牌+1能量','mage'],['m_surge','法力潮汐','🌊','draw',2,'每回合开始+1能量','mage'],
+['p_blessing','圣光祝福','✨','def',2,'每回合回复5生命','priest'],['p_shield','圣盾术','🕊️','def',2,'格挡牌额外+5格挡','priest'],
 /* 诅咒 */
 ['c_doom','末日契约','😈','curse',3,'伤害×3，但每回合失去6生命'],['c_glass','玻璃大炮','💎','curse',3,'伤害+80%，受到伤害+50%'],
 ['c_blood','血祭','🩸','curse',2,'能量+2，但最大生命-25'],['c_mad','疯狂','🤪','curse',2,'每回合多抽3张，但随机弃2张'],
 ['c_death','死神之触','💀','curse',3,'攻击附带8层毒，但治疗效果减半'],
-].map(a=>({id:a[0],name:a[1],icon:a[2],school:a[3],r:a[4],desc:a[5],curse:a[3]==='curse'}));
+].map(a=>({id:a[0],name:a[1],icon:a[2],school:a[3],r:a[4],desc:a[5],curse:a[3]==='curse',char:a[6]||null}));
 const hexById=id=>HEXES.find(h=>h.id===id);
 
 /* ===== 宠物 12 ===== */
@@ -448,15 +465,45 @@ const FORMS=['幼年','成年','传说形态'];
 
 /* ===== 敌人 8+4+3 ===== */
 const ENEMIES={
-normal:[['史莱姆','🟢',28,7,'mob-slime'],['骷髅兵','💀',34,8,'mob-skeleton'],['哥布林','👺',30,9,'mob-goblin'],['毒蜘蛛','🕷️',26,7,'mob-spider'],['石像鬼','🗿',44,8,'mob-gargoyle'],['暗影蝠','🦇',24,10,'mob-bat'],['蘑菇怪','🍄',36,7,'mob-mushroom'],['火焰小鬼','👹',32,11,'mob-imp']],
-elite:[['骷髅骑士','☠️',78,14,'elite-knight'],['剧毒女王','👸',70,13,'elite-queen'],['熔岩巨人','🌋',105,15,'elite-golem'],['暗影刺客','🥷',66,17,'elite-assassin']],
-boss:[['余烬守卫','🛡️',150,16,'boss-guard'],['深渊魔龙','🐲',200,20,'boss-dragon'],['尖塔之主','👑',275,24,'boss-lord']]};
+normal:[['史莱姆','🟢',28,7,'mob-slime','分裂：半血召唤小史莱姆 · 粘液-1能量'],['骷髅兵','💀',34,8,'mob-skeleton','不死：半血复活一次'],['哥布林','👺',30,9,'mob-goblin','偷窃：偷15金币'],['毒蜘蛛','🕷️',26,7,'mob-spider','毒牙：攻击附带2层中毒'],['石像鬼','🗿',44,8,'mob-gargoyle','石肤：高格挡 · 受击反伤3'],['暗影蝠','🦇',24,10,'mob-bat','吸血：攻击回复等量生命'],['蘑菇怪','🍄',36,7,'mob-mushroom','孢子：下回合少抽1张'],['火焰小鬼','👹',32,11,'mob-imp','自爆：死亡爆炸8伤害']],
+elite:[['骷髅骑士','☠️',78,14,'elite-knight','连击：攻击2段'],['剧毒女王','👸',70,13,'elite-queen','毒雾：叠加3层中毒'],['熔岩巨人','🌋',105,15,'elite-golem','熔岩护甲：每回合+10格挡 · 反伤4'],['暗影刺客','🥷',66,17,'elite-assassin','闪避25% · 攻击可暴击']],
+boss:[['余烬守卫','🛡️',150,16,'boss-guard','召唤：召来小怪助战'],['深渊魔龙','🐲',200,20,'boss-dragon','龙息3段 · 半血狂暴攻+50%'],['尖塔之主','👑',275,24,'boss-lord','半血变身 · 封印一张海克斯']]};
+
+/* ===== 职业 4 ===== */
+const CHARS=[
+{id:'knight',name:'余烬骑士',icon:'🛡️',desc:'攻防均衡',passive:'余烬之心：每回合开始+4格挡，攻击牌伤害+1',schoolLabel:'🔗 联动：攻击流/防御流海克斯',art:'assets/char-knight.webp',unlock:'默认解锁',
+ deck:['strike','strike','strike','strike','defend','defend','defend','bash','quick','surge']},
+{id:'assassin',name:'毒影刺客',icon:'🥷',desc:'毒+连击',passive:'毒影：攻击牌附带1层毒，0费牌伤害+2',schoolLabel:'🔗 联动：毒流海克斯（专属池混入）',art:'assets/char-assassin.webp',unlock:'通关1次解锁',
+ deck:['strike','strike','strike','poison','spark','twin','jab','blade','defend','defend']},
+{id:'mage',name:'奥术法师',icon:'🔮',desc:'抽牌回能',passive:'奥术涌动：每回合多抽1张，每抽6张+1能量',schoolLabel:'🔗 联动：抽牌流海克斯（专属池混入）',art:'assets/char-mage.webp',unlock:'通关2次或无伤通关解锁',
+ deck:['strike','strike','defend','defend','draw1','flow','surge','fireball','energy','meditate']},
+{id:'priest',name:'圣光牧师',icon:'✨',desc:'治疗护盾',passive:'圣光庇护：每回合回复3生命，格挡牌额外+3格挡',schoolLabel:'🔗 联动：防御流海克斯（专属池混入）',art:'assets/char-priest.webp',unlock:'收集6只宠物解锁',
+ deck:['strike','strike','defend','defend','defend','heal','holy','ward','guard','surge']},
+];
+const charById=id=>CHARS.find(c=>c.id===id)||CHARS[0];
 
 /* ===== 宠物存档 ===== */
 let save;
 try{save=JSON.parse(localStorage.getItem('emberSpireSave'))}catch(e){}
 if(!save||!save.pets)save={pets:{zhouzhou:{lv:1,exp:0,bond:0}},sel:'zhouzhou',eggs:1,food:5,unlockedHex:{},runs:0,wins:0};
+if(!save.unlockedChars)save.unlockedChars={knight:true};
+if(!save.selChar)save.selChar='knight';
+if(save.flawlessWins==null)save.flawlessWins=0;
 function persist(){try{localStorage.setItem('emberSpireSave',JSON.stringify(save))}catch(e){}}
+function unlockCond(c){switch(c.id){
+case 'knight':return true;
+case 'assassin':return save.wins>=1;
+case 'mage':return save.wins>=2||save.flawlessWins>=1;
+case 'priest':return Object.keys(save.pets).length>=6;
+default:return false}}
+function checkUnlocks(announce){const news=[];
+CHARS.forEach(c=>{if(!save.unlockedChars[c.id]&&unlockCond(c)){save.unlockedChars[c.id]=true;news.push(c)}});
+if(news.length){persist();if(announce)toast('🎉 解锁新职业：'+news.map(c=>c.icon+c.name).join('、'),3600)}
+return news}
+function curChar(){return charById(G&&G.char?G.char:save.selChar)}
+function selectChar(id){const c=charById(id);
+if(!save.unlockedChars[id]){toast('🔒 '+c.name+'：'+c.unlock);return}
+save.selChar=id;persist();renderHome();toast(c.icon+' 已选择职业【'+c.name+'】')}
 const formOf=lv=>lv>=10?2:lv>=5?1:0;
 const petPower=p=>{const o=save.pets[p.id];if(!o)return 0;return 1+(o.lv-1)*.18+formOf(o.lv)*.5};
 
@@ -465,16 +512,27 @@ let G=null,B=null,choiceCb=null,petReturn='home';
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');$(id).scrollTop=0}
 function goHome(){renderHome();show('scr-home')}
 function showHelp(){$('help').style.display=$('help').style.display==='none'?'block':'none'}
-function renderHome(){const p=petById(save.sel),o=save.pets[save.sel];
+function renderHome(){checkUnlocks(false);
+ const p=petById(save.sel),o=save.pets[save.sel];
  $('homepet').innerHTML=petFace(p);
+ const prog=c=>c.id==='assassin'?`通关 ${Math.min(save.wins,1)}/1`
+  :c.id==='mage'?`通关 ${Math.min(save.wins,2)}/2 · 无伤 ${save.flawlessWins>=1?1:0}/1`
+  :c.id==='priest'?`宠物 ${Object.keys(save.pets).length}/6`:'';
+ $('chargrid').innerHTML=CHARS.map(c=>{const un=save.unlockedChars[c.id],sel=save.selChar===c.id;
+  return `<div class="profcard ${sel?'sel':''} ${un?'':'locked'}" onclick="selectChar('${c.id}')">
+  <img src="${c.art}" alt="${c.name}">
+  <div class="pn">${c.icon} ${c.name}${sel?' ✅出战':''}</div>
+  <div class="pd">${c.desc}<br>${c.passive}<br>${c.schoolLabel}</div>
+  ${un?'':`<div class="lock">🔒 ${c.unlock}（${prog(c)}）</div>`}</div>`}).join('');
  $('homeinfo').innerHTML=`出战宠 <b style="color:#f5c542">${p.name}</b> Lv${o.lv} ${FORMS[formOf(o.lv)]} · 🥚×${save.eggs} 🍖×${save.food} · 已爬${save.runs}局 通关${save.wins}次<br>图鉴 ${Object.keys(save.pets).length}/12`}
 
 function startRun(){
  save.runs++;persist();
  const m=pickMap();
- G={hp:75,maxhp:75,gold:60,floor:0,deck:['strike','strike','strike','strike','defend','defend','defend','bash','quick','surge'].map(id=>({id,up:0})),
+ const ch=charById(save.unlockedChars[save.selChar]?save.selChar:'knight');
+ G={hp:75,maxhp:75,gold:60,floor:0,deck:ch.deck.map(id=>({id,up:0})),char:ch.id,tookDamage:false,
     hexes:[],muscle:0,phoenixUsed:false,kills:0,map:m.floors,mapSeed:m.seed,cur:null};
- choiceHex('🔥 开局海克斯','先选一张强化，决定这局流派',()=>showMap());
+ choiceHex('🔥 开局海克斯',`职业【${ch.name}】${ch.passive} · ⭐专属海克斯已混入池`,()=>showMap());
 }
 /* ===== 种子地图：预生成30张，每局随机抽1张 =====
    固定主路线（lane缓慢游走）+ 每层1-2个相邻分支，连线只连同/邻lane，少交叉 */
@@ -533,6 +591,9 @@ function openCharPanel(){
   return `<div class="row"><span>${c.icon} ${c.name}${k.endsWith('+')?'+':''} <span class="dim">费用${c.cost}</span></span><span>×${n}</span></div>`}).join('');
  $('charcard').innerHTML=`
  <h2>🧙 角色面板</h2>
+ <div class="sec"><b>👤 职业</b><br>
+ ${curChar().icon} <b>${curChar().name}</b> · ${curChar().desc}<br>
+ 被动：${curChar().passive}<br>${curChar().schoolLabel} · ⭐专属海克斯已混入池</div>
  <div class="sec"><b>📊 本局状态</b><br>
  ❤️ 生命 ${Math.max(0,G.hp)}/${G.maxhp} · 🪙 金币 ${G.gold} · 🗼 层数 ${G.floor}/12<br>
  🗺️ 地图 #${G.mapSeed||'?'} · 💀 击杀 ${G.kills} · 🎴 卡组 ${G.deck.length} 张${G.muscle?` · 💪 永久力量+${G.muscle}`:''}</div>
@@ -588,7 +649,7 @@ function shopChoice(){
 }
 function eventChoice(){
  const ev=pick([
-  {t:'🔮 神秘祭坛',d:'献祭10生命，获得一张随机海克斯',fn:()=>{G.hp-=10;gainHex(pick(HEXES.filter(h=>!h.curse)));afterFloor()}},
+  {t:'🔮 神秘祭坛',d:'献祭10生命，获得一张随机海克斯',fn:()=>{G.hp-=10;G.tookDamage=true;gainHex(pick(HEXES.filter(h=>!h.curse)));afterFloor()}},
   {t:'🥚 废墟中的蛋',d:'捡到一颗宠物蛋和2份宠物粮',fn:()=>{save.eggs++;save.food+=2;persist();toast('🥚 +1蛋 🍖+2');afterFloor()}},
   {t:'💰 宝箱',d:'获得70金币',fn:()=>{G.gold+=70;afterFloor()}},
   {t:'🌿 治愈泉',d:'回复20生命',fn:()=>{G.hp=Math.min(G.maxhp,G.hp+20);afterFloor()}}]);
@@ -605,12 +666,12 @@ function renderChoices(items,cb){
 function skipChoice(){if(G){G.gold+=15}afterFloor()}
 
 /* ===== 海克斯 ===== */
-const hexCount=s=>G.hexes.filter(h=>hexById(h.id).school===s).length;
-const hasHex=id=>G.hexes.filter(h=>h.id===id);
+const hexCount=s=>G.hexes.filter(h=>hexById(h.id).school===s&&!(B&&B.sealedHex===h)).length;
+const hasHex=id=>G.hexes.filter(h=>h.id===id&&!(B&&B.sealedHex===h));
 const hexMult=id=>hasHex(id).reduce((s,h)=>s+h.mult,0);
 const QUALITY={silver:{name:'🥈 银色',mult:1,art:'assets/card-hex-silver.webp'},gold:{name:'🥇 金色',mult:2,art:'assets/card-hex-gold.webp'},prismatic:{name:'🌈 彩色·棱彩',mult:3.5,art:'assets/card-hex-prismatic.webp'}};
 function rollQuality(){const x=Math.random();return x<.10?'prismatic':x<.40?'gold':'silver'}
-const prismCount=()=>G.hexes.filter(h=>h.q==='prismatic').length;
+const prismCount=()=>G.hexes.filter(h=>h.q==='prismatic'&&!(B&&B.sealedHex===h)).length;
 function gainHex(h,q='silver'){
 const inst={id:h.id,mult:QUALITY[q].mult,fused:false,q};G.hexes.push(inst);
 let msg='⚡ 获得'+QUALITY[q].name+'海克斯【'+h.name+'】'+(q!=='silver'?' 效果×'+QUALITY[q].mult:'');
@@ -627,12 +688,14 @@ return x<.08?3:x<.30?2:x<.65?1:0}
 function rollHexOption(exclude){
  let h;
  if(Math.random()<.18)h=pick(HEXES.filter(x=>x.curse&&!exclude.includes(x.id)));
- else{const pool=HEXES.filter(x=>!x.curse&&!exclude.includes(x.id));h=pick(pool.length?pool:HEXES.filter(x=>!x.curse))}
+ else{const pool=HEXES.filter(x=>!x.curse&&!exclude.includes(x.id)&&(!x.char||x.char===(G&&G.char)));
+const excl=pool.filter(x=>x.char);
+h=(excl.length&&Math.random()<.4)?pick(excl):pick(pool.length?pool:HEXES.filter(x=>!x.curse&&!x.char))}
  return{h,q:rollQuality(),refreshed:false};
 }
 function choiceHex(title,hint,cb){
  show('scr-choice');$('hud-choice').innerHTML=hudHTML();$('choicetitle').textContent=title;
- $('choicehint').textContent=hint+' · 品质 银60%/金30%/彩10% · 每张可单独刷新1次';
+ $('choicehint').textContent=hint+' · 品质 银60%/金30%/彩10% · 每张可单独刷新1次 · ⭐职业专属已混入';
  $('skipbtn').textContent='跳过（+15金币）';
  let opts=[rollHexOption([]),rollHexOption([]),rollHexOption([])];
  const bondHex=Object.keys(save.unlockedHex);
@@ -642,7 +705,7 @@ function choiceHex(title,hint,cb){
   opts.forEach((o,i)=>{const h=o.h,d=document.createElement('div');
    d.className='choice q-'+o.q+(h.curse?' curse':'');
    d.innerHTML=`<div class="hexart"><img class="art" src="${QUALITY[o.q].art}" alt="${QUALITY[o.q].name}海克斯"></div><div class="qtag">${QUALITY[o.q].name}${o.q!=='silver'?' ×'+QUALITY[o.q].mult:''}</div><div class="ic">${h.icon}</div><div class="cn">${h.name}</div>
-    <div class="school">${h.curse?'😈 诅咒海克斯':SCHOOLS[h.school]}${hexCount(h.school)&&!h.curse?` · 已有${hexCount(h.school)}张，选它融合⚡`:''}</div>
+    <div class="school">${h.curse?'😈 诅咒海克斯':(h.char?'⭐职业专属 · ':'')+SCHOOLS[h.school]}${hexCount(h.school)&&!h.curse?` · 已有${hexCount(h.school)}张，选它融合⚡`:''}</div>
     <div class="cd2">${h.desc}${h.school==='draw'?'<br>🌀 抽牌回能：每抽5张+1能量，抽牌流每2张每回合+1能量':''}${o.q==='prismatic'?'<br>🌈 棱彩共鸣：+10%伤害、开局多抽1':''}</div>
     <button class="refreshbtn" ${o.refreshed?'disabled':''}>${o.refreshed?'🔒 已刷新':'🔄 刷新（1次）'}</button>`;
    d.onclick=()=>{gainHex(h,o.q);cb()};
@@ -667,14 +730,37 @@ it=>{const c=opts.find(o=>o.name===it.name);G.deck.push({id:c.id,up:0});toast(`�
 }
 
 /* ===== 战斗 ===== */
+function makeEnemy(e,scale=1,idOverride){
+return{id:idOverride||e[4],name:e[0],icon:e[1],art:'assets/'+e[4]+'.webp',skill:e[5]||'',maxhp:Math.max(1,Math.round(e[2]*scale)),hp:Math.max(1,Math.round(e[2]*scale)),atk:Math.round(e[3]*scale),block:0,poison:0,weak:0,vuln:0,str:0,intent:{t:'def',v:0,txt:'💤'},revived:false,split:false,enraged:false,phase2:false,summons:0}}
+function summonEnemy(tpl,scale,label,idOverride){
+if(!B||aliveEnemies().length>=3)return null;
+const m=makeEnemy(tpl,scale,idOverride);B.enemies.push(m);
+m.intent={t:'def',v:0,txt:'💤 刚登场'};
+log(`👥 ${label}：${m.icon} ${m.name} 登场！`);return m}
+/* 半血触发：史莱姆分裂 / 魔龙狂暴 / 尖塔之主变身 */
+function checkPhase(e){
+if(!B||e.hp<=0)return;
+if(e.id==='mob-slime'&&!e.split&&e.hp<=e.maxhp/2){e.split=true;
+ summonEnemy(['小史莱姆','🟢',12,4,'mob-slime','粘液：下回合-1能量'],1,'🟢 史莱姆分裂','mob-slime-mini')}
+if(e.id==='boss-dragon'&&!e.enraged&&e.hp<=e.maxhp/2){e.enraged=true;e.str+=Math.round(e.atk*.5);
+ toast('🐲 深渊魔龙狂暴！攻击+50%');floatText(e,'🔥狂暴!');log('🐲 深渊魔龙半血狂暴，攻击+50%')}
+if(e.id==='boss-lord'&&!e.phase2&&e.hp<=e.maxhp/2){e.phase2=true;e.name='尖塔之主·真身';e.str+=6;e.poison=0;e.weak=0;
+ toast('👑 尖塔之主现出真身！技能全变');floatText(e,'🌑变身!');log('👑 尖塔之主半血变身：暗蚀附毒 · 封印更频繁');rollIntent(e)}
+}
+function hurtPlayer(d,ignoreBlock=false){
+if(!B||d<=0)return 0;
+const blocked=ignoreBlock?0:Math.min(B.block,d);B.block-=blocked;
+const real=d-blocked;G.hp-=real;if(real>0)G.tookDamage=true;
+FX.push({t:'heroHit',txt:real>0?'-'+real:'格挡!'});return real}
 function startBattle(kind){
 const scale=kind==='boss'?1:1+(G.floor-1)*.06;
 let list=[];
 if(kind==='boss'){const b=ENEMIES.boss[Math.min(2,G.floor/4-1)];list=[b]}
 else if(kind==='elite')list=[pick(ENEMIES.elite)];
 else{const n=G.floor<3?1:ri(1,2);for(let i=0;i<n;i++)list.push(pick(ENEMIES.normal))}
-B={kind,enemies:list.map(e=>({name:e[0],icon:e[1],art:'assets/'+e[4]+'.webp',maxhp:Math.round(e[2]*scale),hp:Math.round(e[2]*scale),atk:Math.round(e[3]*scale),block:0,poison:0,weak:0,vuln:0,str:0,intent:null})),
+B={kind,enemies:list.map(e=>makeEnemy(e,scale)),
 energy:3,energyPer:0,nextEnergy:0,drawn:0,block:0,str:G.muscle,drawPer:0,blockPer:0,regen:0,thorns:0,turn:1,sel:0,firstCard:true,petCd:0,
+playerPoison:0,slowNext:0,sporeNext:0,sealedHex:null,
 drawPile:shuffle(G.deck.map(c=>({...c}))),hand:[],discard:[]};
 B.enemies.forEach(e=>rollIntent(e));
 if(hasHex('insight').length)drawCards(3*hexMult('insight'));if(prismCount())drawCards(prismCount());
@@ -682,10 +768,50 @@ startTurn(true);show('scr-battle');
 log(kind==='boss'?'👑 Boss战！':kind==='elite'?'👹 精英战！':'⚔️ 战斗开始');
 }
 function rollIntent(e){
-const x=Math.random();
-if(x<.62)e.intent={t:'atk',v:e.atk+e.str,txt:`⚔️ ${e.atk+e.str}`};
-else if(x<.82)e.intent={t:'def',v:8+ri(0,6),txt:'🛡️ 防御'};
-else e.intent={t:'buf',v:2,txt:'💪 强化'};
+const x=Math.random(),atk=e.atk+e.str;
+const A=(v,txt,extra)=>e.intent={t:'atk',v,txt:txt||`⚔️ ${v}`,...(extra||{})};
+const S=(kind,txt)=>e.intent={t:'skill',kind,v:0,txt};
+const DEF=(v,txt)=>e.intent={t:'def',v:v||8+ri(0,6),txt:txt||'🛡️ 防御'};
+const BUF=(v)=>e.intent={t:'buf',v:v||2,txt:'💪 强化'};
+switch(e.id){
+case 'mob-slime':case 'mob-slime-mini':
+ if(x<.55)A(atk);else if(x<.82)S('slow','🟢 粘液 -1能量');else DEF();break;
+case 'mob-goblin':
+ if(x<.58)A(atk);else if(x<.85)S('steal','💰 偷窃15金');else BUF();break;
+case 'mob-spider':
+ if(x<.75)A(atk,`☠️ 毒牙 ${atk}+毒2`,{poison:2});else DEF();break;
+case 'mob-gargoyle':
+ if(x<.42)A(atk);else if(x<.85)DEF(16+ri(0,6),'🗿 石肤防御');else BUF();break;
+case 'mob-bat':
+ if(x<.8)A(atk,`🦇 吸血 ${atk}`,{drain:1});else BUF();break;
+case 'mob-mushroom':
+ if(x<.55)A(atk);else if(x<.85)S('spore','🍄 孢子 抽牌-1');else DEF();break;
+case 'elite-knight':{const v=Math.round(atk*.6);
+ if(x<.8)A(v,`⚔️ 连击 ${v}×2`,{hits:2});else DEF(12+ri(0,6));break}
+case 'elite-queen':
+ if(x<.5)A(atk,`☠️ 毒击 ${atk}+毒2`,{poison:2});else if(x<.85)S('poisonfog','☠️ 毒雾 +3毒');else BUF();break;
+case 'elite-assassin':
+ if(x<.78){const crit=Math.random()<.3,v=crit?Math.round(atk*1.5):atk;
+  A(v,crit?`🥷 暴击 ${v}`:`⚔️ ${v}`)}else BUF();break;
+case 'boss-guard':
+ if(x<.55)A(atk);
+ else if(x<.82&&B&&aliveEnemies().length<3&&e.summons<3)S('summon','👥 召唤小怪');
+ else DEF(14+ri(0,6),'🛡️ 守卫防御');break;
+case 'boss-dragon':{const v=Math.max(1,Math.round(atk*.35));
+ if(x<.82)A(v,`🔥 龙息 ${v}×3`,{hits:3});else BUF(3);break}
+case 'boss-lord':
+ if(!e.phase2){
+  if(x<.55)A(atk);
+  else if(x<.78&&G.hexes.length)S('seal','🔒 封印海克斯');
+  else DEF(14+ri(0,6),'👑 王者防御');
+ }else{
+  if(x<.5)A(atk,`🌑 暗蚀 ${atk}+毒2`,{poison:2});
+  else if(x<.78&&G.hexes.length)S('seal','🔒 封印海克斯');
+  else BUF(3);
+ }break;
+default:
+ if(x<.62)A(atk);else if(x<.82)DEF();else BUF();
+}
 }
 function log(t){$('log').innerHTML=t}
 function drawCards(n){
@@ -693,26 +819,38 @@ for(let i=0;i<n;i++){if(!B.drawPile.length){B.drawPile=shuffle(B.discard);B.disc
 if(B.drawPile.length&&B.hand.length<10){B.hand.push(B.drawPile.pop());
  /* 抽牌流回能联动：有抽牌流海克斯时，本场每抽满5张+1能量 */
  B.drawn=(B.drawn||0)+1;
- if(hexCount('draw')&&B.drawn%5===0){B.energy++;toast('🌀 抽牌流联动：抽满5张，+1能量')}}}
+ if(hexCount('draw')&&B.drawn%5===0){B.energy++;toast('🌀 抽牌流联动：抽满5张，+1能量')}
+if(curChar().id==='mage'&&B.drawn%6===0){B.energy++;toast('🔮 奥术涌动：抽满6张，+1能量')}
+if(hasHex('m_arcane').length&&B.drawn%4===0){B.energy+=Math.round(hexMult('m_arcane'));toast('🔮 奥术精通：抽满4张，+能量')}}}
 }
 function maxEnergy(){return 3+Math.floor(hexCount('draw')/2)+(hasHex('c_blood').length?2:0)+(B?B.energyPer||0:0)}
 function petCdMax(){const p=petById(save.sel);return Math.max(1,p.cd-Math.floor(hexCount('draw')/2))}
 function startTurn(first=false){
 B.energy=maxEnergy()+(B.nextEnergy||0);B.nextEnergy=0;B.block=0;B.firstCard=true;
+if(!first&&B.playerPoison>0){G.hp-=B.playerPoison;G.tookDamage=true;FX.push({t:'heroHit',txt:'☠️-'+B.playerPoison});
+ log(`☠️ 中毒发作，失去${B.playerPoison}生命`);B.playerPoison=Math.max(0,B.playerPoison-1)}
+if(B.slowNext>0){B.energy=Math.max(0,B.energy-B.slowNext);log(`🟢 粘液减速：本回合能量-${B.slowNext}`);B.slowNext=0}
 if(!first)B.turn++;
 if(B.petCd>0)B.petCd--;
 const batt=hexMult('battery');if(batt)B.block+=7*batt;
 if(B.blockPer)B.block+=B.blockPer;
+if(curChar().id==='knight')B.block+=4;
+const aegis=hexMult('k_aegis');if(aegis)B.block+=Math.round(6*aegis);
+if(curChar().id==='priest')heal(3);
+const bless=hexMult('p_blessing');if(bless)heal(Math.round(5*bless));
+const msurge=hexMult('m_surge');if(msurge)B.energy+=Math.round(msurge);
 const rg=hexMult('regen2')*3+B.regen;if(rg)G.hp=Math.min(G.maxhp,G.hp+rg);
-if(hasHex('c_doom').length){G.hp-=6*hexMult('c_doom');log('😈 末日契约：失去6生命')}
-drawCards(5+B.drawPer+hexMult('overload')*2+(hasHex('c_mad').length?3:0));
+if(hasHex('c_doom').length){G.hp-=6*hexMult('c_doom');G.tookDamage=true;log('😈 末日契约：失去6生命')}
+let drawN=5+B.drawPer+hexMult('overload')*2+(hasHex('c_mad').length?3:0)+(curChar().id==='mage'?1:0);
+if(B.sporeNext>0){drawN=Math.max(1,drawN-B.sporeNext);log(`🍄 孢子干扰：本回合少抽${B.sporeNext}张`);B.sporeNext=0}
+drawCards(drawN);
 if(hasHex('c_mad').length)for(let i=0;i<2&&B.hand.length;i++)B.discard.push(B.hand.splice(ri(0,B.hand.length-1),1)[0]);
-renderBattle();checkEnd();
+renderBattle();flushFx();checkEnd();
 }
 function aliveEnemies(){return B.enemies.filter(e=>e.hp>0)}
 function calcDmg(base,card,e){
-let d=(base+B.str)*(1+prismCount()*.1);
-if(card&&card.cost===0)d+=5*hexMult('zero');
+let d=(base+B.str+(card&&card.type==='atk'&&curChar().id==='knight'?1:0)+hexMult('k_oath')*3)*(1+prismCount()*.1);
+if(card&&card.cost===0)d+=5*hexMult('zero')+(curChar().id==='assassin'?2:0);
 if(hasHex('dbl').length)d*=Math.pow(2,hexMult('dbl'));
 if(hasHex('c_doom').length)d*=3;
 if(hasHex('c_glass').length)d*=1.8;
@@ -759,23 +897,32 @@ function heroAnim(type){const h=$('heroWrap'),p=stagePos(h);
  else if(type==='power'){spawnFx('pillar',p.x,p.y+90);sparks(p.x,p.y+40,16,'#c084fc')}}
 function dealDamage(e,amount,card,crit){
 if(e.hp<=0)return 0;
+if(e.id==='elite-assassin'&&amount>0&&Math.random()<.25){
+ FX.push({t:'float',idx:B.enemies.indexOf(e),txt:'🥷 闪避!'});log('🥷 暗影刺客闪避了攻击');return 0}
 const blocked=Math.min(e.block,amount);e.block-=blocked;const real=amount-blocked;e.hp-=real;
 FX.push({t:'hit',idx:B.enemies.indexOf(e),txt:crit?'暴击 -'+real:(real>0?'-'+real:'格挡'),crit:!!crit});if(crit)FX.push({t:'shake'});
 if(hasHex('vamp2').length&&real>0)heal(Math.floor(real*.1*hexMult('vamp2')));
 if(card&&card.type==='atk'){
+if(curChar().id==='assassin')e.poison+=1;
+if(hasHex('a_venom').length)e.poison+=2*hexMult('a_venom');
 if(hasHex('venom2').length)e.poison+=3*hexMult('venom2');
 if(hasHex('c_death').length)e.poison+=8;
 if(hasHex('pierce2').length)e.vuln+=hexMult('pierce2');
-const ch=hexMult('chain');if(ch){const t=pick(aliveEnemies());if(t&&t!==e){t.hp-=5*ch;FX.push({t:'float',idx:B.enemies.indexOf(t),txt:'⚡-'+5*ch})}}
+const ch=hexMult('chain');if(ch){const t=pick(aliveEnemies());if(t&&t!==e){t.hp-=5*ch;FX.push({t:'float',idx:B.enemies.indexOf(t),txt:'⚡-'+5*ch});if(t.hp<=0)onKill(t);else checkPhase(t)}}
 }
-if(e.hp<=0)onKill(e);
+if(amount>0&&(e.id==='mob-gargoyle'||e.id==='elite-golem')){
+ const rf=e.id==='elite-golem'?4:3;hurtPlayer(rf);log(`${e.icon} ${e.name} 反伤 ${rf}`)}
+if(e.hp<=0)onKill(e);else checkPhase(e);
 return real;
 }
 function heal(n){if(hasHex('c_death').length)n=Math.floor(n/2);G.hp=Math.min(G.maxhp,G.hp+n)}
 function onKill(e){
-G.kills++;const bl=hexMult('blood');if(bl)heal(4*bl);
+if(e.id==='mob-skeleton'&&!e.revived){e.revived=true;e.hp=Math.ceil(e.maxhp/2);e.poison=0;e.block=0;
+ rollIntent(e);FX.push({t:'float',idx:B.enemies.indexOf(e),txt:'💀 复活!'});log('💀 骷髅兵半血复活！');return}
+G.kills++;if(B&&hasHex('a_dance').length)B.energy+=Math.round(hexMult('a_dance'));const bl=hexMult('blood');if(bl)heal(4*bl);
 if(hasHex('spread').length&&e.poison>0)aliveEnemies().forEach(o=>{if(o!==e)o.poison+=e.poison});
 FX.push({t:'death',idx:B.enemies.indexOf(e)});log(`💀 击杀 ${e.name}`);
+if(e.id==='mob-imp'){hurtPlayer(8);log('👹 火焰小鬼自爆，爆炸8伤害')}
 }
 function floatText(e,txt){if(B)FX.push({t:'float',idx:B.enemies.indexOf(e),txt})}
 function playCard(i){
@@ -801,13 +948,13 @@ const{dmg,crit}=calcDmg(base,card,e);dealDamage(e,dmg,card,crit);
 if(crit)log('🎯 暴击！'+dmg)})}
 if(fx.drain)heal(Math.floor(fx.dmg*fx.drain));
 }
-if(fx.block)B.block+=Math.round(fx.block*mult);
+if(fx.block)B.block+=Math.round(fx.block*mult)+(curChar().id==='priest'?3:0)+Math.round(5*hexMult('p_shield'));
 if(fx.draw)drawCards(fx.draw);
 if(fx.energy)B.energy+=fx.energy;
 if(fx.nextEnergy)B.nextEnergy=(B.nextEnergy||0)+fx.nextEnergy;
 if(fx.energyPer)B.energyPer=(B.energyPer||0)+fx.energyPer;
 if(fx.heal)heal(Math.round(fx.heal*mult));
-if(fx.self)G.hp-=fx.self;
+if(fx.self){G.hp-=fx.self;G.tookDamage=true}
 if(fx.str)B.str+=fx.str;
 if(fx.drawPer)B.drawPer+=fx.drawPer;
 if(fx.blockPer)B.blockPer+=fx.blockPer;
@@ -834,7 +981,7 @@ if(p.id==='penguin'){B.block+=Math.round(8*pw);drawCards(1)}
 if(p.id==='snake'&&target)target.poison+=Math.round(8*pw);
 if(p.id==='panda')heal(Math.round(8*pw));
 if(p.id==='slime')heal(Math.round(10*pw));
-if(p.id==='unicorn')heal(Math.round(18*pw));
+if(p.id==='unicorn'){heal(Math.round(18*pw));if(B.playerPoison>0){B.playerPoison=0;log('🦄 独角兽净化了中毒')}}
 /* 联动3/4 */
 const defN=hexCount('def');if(defN)B.block+=5*defN;
 const poiN=hexCount('poison');if(poiN&&target&&target.hp>0)target.poison+=2*poiN;
@@ -847,28 +994,52 @@ const plague=hasHex('plague').length?Math.pow(2,hexMult('plague')):1;
 aliveEnemies().forEach(e=>{if(e.poison>0){e.hp-=Math.round(e.poison*plague);floatText(e,'☠️-'+Math.round(e.poison*plague));
 if(!hasHex('acid').length)e.poison=Math.max(0,e.poison-1);if(e.hp<=0)onKill(e)}});
 const burn=hexMult('burn');if(burn)aliveEnemies().forEach(e=>{e.hp-=4*burn;if(e.hp<=0)onKill(e)});
+aliveEnemies().forEach(e=>checkPhase(e));
 renderBattle();flushFx();
 if(checkEnd()){if(B)B.busy=false;return}
 await sleep(520);
+/* 防御格挡保留整个玩家回合，到敌人行动前才清零；封印海克斯同样到此解除 */
+aliveEnemies().forEach(e=>e.block=0);
+if(B.sealedHex){log('🔓 海克斯解封');B.sealedHex=null}
 for(const e of [...aliveEnemies()]){
- if(!B)break;
- const idx=B.enemies.indexOf(e),el=enemyEl(idx);
- if(e.intent.t==='atk'&&el){el.classList.remove('lungeL');void el.offsetWidth;el.classList.add('lungeL');await sleep(240)}
- if(e.intent.t==='atk'){let d=e.intent.v;if(e.weak>0)d=Math.floor(d*.75);
-  if(e.poison>0&&hasHex('wither').length)d=Math.floor(d*.7);
-  if(hasHex('c_glass').length)d=Math.floor(d*1.5);
-  d=Math.max(0,d-hexMult('stone')*2);
-  const blocked=Math.min(B.block,d);B.block-=blocked;G.hp-=(d-blocked);
-  FX.push({t:'heroHit',txt:(d-blocked)>0?'-'+(d-blocked):'格挡!'});
-  const th=B.thorns+hexMult('thorn')*6;if(th&&d>0){e.hp-=th;FX.push({t:'float',idx,txt:'🌵-'+th});if(e.hp<=0)onKill(e)}
-  log(`${e.icon} ${e.name} 攻击 ${d}（格挡${blocked}）`)}
- else if(e.intent.t==='def'){e.block+=e.intent.v;log(`${e.name} 防御`)}
- else{e.str+=e.intent.v;log(`${e.name} 强化力量`)}
- if(e.weak>0)e.weak--;if(e.vuln>0)e.vuln--;
- e.block=0;rollIntent(e);
- renderBattle();flushFx();
- if(checkEnd()){if(B)B.busy=false;return}
- await sleep(430);
+if(!B||e.hp<=0)continue;
+const idx=B.enemies.indexOf(e),el=enemyEl(idx);
+if(e.id==='elite-golem'){e.block+=10;FX.push({t:'float',idx,txt:'🌋护甲+10'});log('🌋 熔岩护甲：熔岩巨人+10格挡')}
+if((e.intent.t==='atk'||e.intent.t==='skill')&&el){el.classList.remove('lungeL');void el.offsetWidth;el.classList.add('lungeL');await sleep(240)}
+if(e.intent.t==='atk'){
+const hits=e.intent.hits||1;let dealt=0,rawTotal=0;
+for(let h=0;h<hits;h++){
+let d=e.intent.v;if(e.weak>0)d=Math.floor(d*.75);
+if(e.poison>0&&hasHex('wither').length)d=Math.floor(d*.7);
+if(hasHex('c_glass').length)d=Math.floor(d*1.5);
+d=Math.max(0,d-hexMult('stone')*2);rawTotal+=d;
+dealt+=hurtPlayer(d);
+if(h<hits-1){renderBattle();flushFx();await sleep(260)}
+}
+if(e.intent.poison){B.playerPoison+=e.intent.poison;log('☠️ 你中毒了（'+B.playerPoison+'层，每回合掉血）')}
+if(e.intent.drain&&dealt>0){e.hp=Math.min(e.maxhp,e.hp+dealt);FX.push({t:'float',idx,txt:'🦇+'+dealt})}
+const th=B.thorns+hexMult('thorn')*6+Math.round(hexMult('k_aegis')*4);
+if(th&&rawTotal>0&&e.hp>0){e.hp-=th;FX.push({t:'float',idx,txt:'🌵-'+th});if(e.hp<=0)onKill(e);else checkPhase(e)}
+log(e.icon+' '+e.name+' '+(hits>1?hits+'段攻击':'')+'造成'+dealt+'伤害'+(e.intent.drain&&dealt?'，吸血回复'+dealt:''))}
+else if(e.intent.t==='skill'){
+const k=e.intent.kind;
+if(k==='slow'){B.slowNext=Math.min(2,B.slowNext+1);log('🟢 '+e.name+' 粘液：你下回合能量-1')}
+else if(k==='steal'){const st=Math.min(15,G.gold);G.gold-=st;log('💰 哥布林偷走了'+st+'金币！');toast('💰 被偷'+st+'金币')}
+else if(k==='spore'){B.sporeNext=Math.min(2,B.sporeNext+1);log('🍄 蘑菇怪孢子：你下回合少抽1张')}
+else if(k==='poisonfog'){B.playerPoison+=3;log('☠️ 剧毒女王毒雾：你中毒'+B.playerPoison+'层')}
+else if(k==='summon'){e.summons++;summonEnemy(pick([ENEMIES.normal[0],ENEMIES.normal[1]]),.6,'🛡️ 余烬守卫召唤')}
+else if(k==='seal'){
+if(G.hexes.length){B.sealedHex=pick(G.hexes);toast('🔒 海克斯【'+hexById(B.sealedHex.id).name+'】被封印一回合！',3000);log('🔒 尖塔之主封印了【'+hexById(B.sealedHex.id).name+'】一回合')}
+else hurtPlayer(e.atk+e.str);
+}
+}
+else if(e.intent.t==='def'){e.block+=e.intent.v;log(e.name+' 防御 +'+e.intent.v+'格挡')}
+else{e.str+=e.intent.v;log(e.name+' 强化力量+'+e.intent.v)}
+if(e.weak>0)e.weak--;if(e.vuln>0)e.vuln--;
+if(e.hp>0)rollIntent(e);
+renderBattle();flushFx();
+if(checkEnd()){if(B)B.busy=false;return}
+await sleep(430);
 }
 if(!B)return;
 B.discard.push(...B.hand);B.hand=[];
@@ -905,19 +1076,20 @@ setTimeout(()=>choiceCard(next),600);
 }
 function renderBattle(){
 if(!B)return;
-$('hud-battle').innerHTML=hudHTML();
+$('hud-battle').innerHTML=hudHTML();document.querySelector('#heroWrap img').src=curChar().art;
 $('enemies').innerHTML=B.enemies.map((e,i)=>`
 <div class="enemy ${B.kind==='boss'?'boss':B.kind==='elite'?'elite':''} ${B.enemies.length>1?'duo':'solo'} ${B.sel===i?'sel':''} ${e.hp<=0?'dead':''}" onclick="B.sel=${i};renderBattle()">
 <div class="headbar"><span class="intent ${e.intent.t}">${e.intent.txt}</span>
 <div class="nm">${e.name} ${e.block?'🛡️'+e.block:''}</div>
 <div class="ebar"><div class="efill" style="width:${Math.max(0,e.hp/e.maxhp*100)}%"></div></div>
-<div class="etags">${Math.max(0,e.hp)}/${e.maxhp}${e.poison?' ☠️'+e.poison:''}${e.weak?' 🌫️'+e.weak:''}${e.vuln?' 🎯'+e.vuln:''}${e.str?' 💪+'+e.str:''}</div></div>
+<div class="etags">${Math.max(0,e.hp)}/${e.maxhp}${e.poison?' ☠️'+e.poison:''}${e.weak?' 🌫️'+e.weak:''}${e.vuln?' 🎯'+e.vuln:''}${e.str?' 💪+'+e.str:''}${e.enraged?' 🔥狂暴':''}${e.phase2?' 🌑真身':''}${e.revived?' 💀已复活':''}</div>
+<div class="eskill">${e.skill||''}</div></div>
 <img class="spriteimg" src="${e.art}" alt="${e.name}"><div class="eshadow"></div></div>`).join('');
-$('pstats').innerHTML=`🧙 勇者 ${B.block?'🛡️格挡 <b style="color:#f5c542">'+B.block+'</b>':''} ${B.str?'💪+'+B.str:''}<br><span style="color:#d8c8f5;font-size:11px">回合 ${B.turn} · 点敌人切换目标</span>`;
+$('pstats').innerHTML=`${curChar().icon} ${curChar().name} ${B.block?'🛡️格挡 <b style="color:#f5c542">'+B.block+'</b>':''} ${B.str?'💪+'+B.str:''}${B.playerPoison?' <span style="color:#4ade80">☠️中毒'+B.playerPoison+'</span>':''}${B.slowNext?' 🟢下回合-1能':''}${B.sporeNext?' 🍄下回合少抽':''}${B.sealedHex?' 🔒'+hexById(B.sealedHex.id).name+'封印中':''}<br><span style="color:#d8c8f5;font-size:11px">回合 ${B.turn} · 点敌人切换目标</span>`;
 const p=petById(save.sel),o=save.pets[p.id];
 $('petWrap').className='sprite '+(B.petCd>0?'cd':'ready');
 $('petWrap').innerHTML=`<img src="${PETART[p.id]}" alt="${p.name}"><div class="eshadow"></div><span class="petcd">${p.name} Lv${o.lv} · ${B.petCd>0?'冷却'+B.petCd:'✨点我技能'}</span>`;
-$('hexbadges').innerHTML=G.hexes.map(h=>{const x=hexById(h.id);return `<span class="hbadge q-${h.q||'silver'} ${h.fused?'fused':''} ${x.curse?'curse':''}">${h.q==='prismatic'?'🌈':h.q==='gold'?'🥇':'🥈'}${x.icon}${x.name}${h.fused?'⚡融合':''}</span>`}).join('');
+$('hexbadges').innerHTML=G.hexes.map(h=>{const x=hexById(h.id),sealed=B.sealedHex===h;return `<span class="hbadge q-${h.q||'silver'} ${h.fused?'fused':''} ${x.curse?'curse':''}" ${sealed?'style="opacity:.45;text-decoration:line-through"':''}>${sealed?'🔒':h.q==='prismatic'?'🌈':h.q==='gold'?'🥇':'🥈'}${x.icon}${x.name}${h.fused?'⚡融合':''}${sealed?'封印':''}</span>`}).join('');
 $('energy').textContent='🔶 '+B.energy+'/'+maxEnergy();
 $('piles').textContent=`抽牌堆${B.drawPile.length} · 弃牌堆${B.discard.length}`;
 $('hand').innerHTML=B.hand.map((inst,i)=>{const c=cardById(inst.id);
@@ -967,7 +1139,7 @@ if(unowned.length&&Math.random()<.75){const pool=[];unowned.forEach(x=>{for(let 
 else p=pick(PETS);
 if(save.pets[p.id]){save.food+=5;toast(`🥚 孵出重复的${p.icon}${p.name}，转化🍖+5`)}
 else{save.pets[p.id]={lv:1,exp:0,bond:0};toast(`🎉 孵化成功！${p.icon}${p.rarity}宠加入图鉴！`,3200)}
-persist();renderPets();
+persist();checkUnlocks(true);renderPets();
 }
 function feedPet(id){
 id=id||save.sel;
@@ -980,15 +1152,16 @@ if(o.lv===5)msg+='<br>✨ 进化为成年形态！';if(o.lv===10)msg+='<br>👑 
 toast(msg,2800);persist();renderPets();if($('petmodal').classList.contains('on'))openPet(id);
 }
 function gameOver(win){
-if(win)save.wins++;persist();
+if(win){save.wins++;if(!G.tookDamage)save.flawlessWins=(save.flawlessWins||0)+1}
+persist();const news=checkUnlocks(false);
 $('endtitle').textContent=win?'👑 通关尖塔！':'💀 倒在尖塔';
 $('endsub').textContent=win?'你就是新的尖塔之主':'余烬未熄，再来一局换个流派';
-$('endstats').innerHTML=`到达层数 <b>${G.floor}/12</b> · 击杀 <b>${G.kills}</b> · 金币 <b>${G.gold}</b><br>
+$('endstats').innerHTML=`职业 ${curChar().icon}${curChar().name} · 通关${save.wins}次${win&&!G.tookDamage?' · 🏆无伤通关！':''}${news.length?'<br>🎉 解锁新职业：'+news.map(c=>c.icon+c.name).join('、'):''}<br>到达层数 <b>${G.floor}/12</b> · 击杀 <b>${G.kills}</b> · 金币 <b>${G.gold}</b><br>
 海克斯 ${G.hexes.length} 张（融合 ${G.hexes.filter(h=>h.fused).length/2} 组）：${G.hexes.map(h=>hexById(h.id).icon+hexById(h.id).name).join('、')||'无'}<br>
 卡组 ${G.deck.length} 张 · 出战宠 ${petById(save.sel).icon}${petById(save.sel).name} 羁绊${save.pets[save.sel].bond}<br>
 🥚×${save.eggs} 🍖×${save.food} · 图鉴 ${Object.keys(save.pets).length}/12`;
 show('scr-end');
 }
 renderHome();
-window.ES={get G(){return G},get B(){return B},save,startRun,showMap,showPets,gainHex,hexById,CARDS,HEXES,PETS,ENEMIES};
+window.ES={get G(){return G},get B(){return B},save,startRun,showMap,showPets,gainHex,hexById,CARDS,HEXES,PETS,ENEMIES,CHARS,selectChar,checkUnlocks};
 </script></body></html>
